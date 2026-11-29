@@ -1,0 +1,91 @@
+# OS/システムが自動で作る隠しファイル
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# エディタ（VS Codeなど）の設定
+.vscode/
+.idea/
+
+# ログファイル
+*.log
+
+# Node.jsなどのパッケージ
+node_modules/
+npm-debug.log
+
+# 指定されたファイル・ディレクトリ（GitHub非公開）
+archive/note/
+note/
+prologue/
+halcyon_lore.md
+archive/app/sober-check/
+archive/app/particle-generator/
+archive/app/dot/
+about/
+archive/play/5paz/
+archive/play/gravity-connect-four/
+archive/play/Logicpaz/
+archive/play/pazzle/
+archive/play/wikirace/
+archive/play/trivia/
+particle/DRIFT_SPEC.md
+gallery.html
+
+# ローカル専用ディレクトリ・スクラッチ・バックアップ（公開しないファイル置き場）
+_local/
+_private/
+discord/
+scratch/
+*.backup.*
+*.backup
+*_backup.*
+*_backup
+*backup*.*
+*めも
+*メモ*
+!image/pjsk/mysekai/*メモリア*
+*.tmp
+*.temp
+.agents/
+.agent/
+
+# ブラウザ拡張機能・ローカルプラグイン
+chrome-extensions/
+booklet-extension/
+steam-client-plugin/
+*.zip
+
+# 環境変数・シークレット・認証鍵（情報漏洩防止）
+.env
+.env.*
+*.env
+*.key
+*.pem
+serviceAccountKey*.json
+# [Webアプリ・ツール（非公開）]
+archive/app/brawl-api/
+archive/app/memo-app/build/
+archive/app/memo-app/dist/
+archive/app/review-rewriter/
+archive/app/steam-review/
+SteamReviewEditor/
+tools/
+particle/meadow_original_from_transcript.js
+
+# [非公開ゲーム・制作物]
+archive/play/a-robot/
+archive/play/codename/
+archive/play/pjsekai-mv/
+archive/play/pjsekai-skill/
+archive/play/pjsekai/mv/
+archive/play/pjsekai/skill/
+archive/play/triphase/
+archive/other/dusk-ruins/*.bak
+
+# [ルート直下の作業・一時ファイル（非公開）]
+8b42acd4-bdc0-4a05-89ca-5cdb1c910546.png
+INDEX_TECH_SPEC.md
+Start_LiveServer.bat
+bg-test.html
+booklet-extension.zip

@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>画像コラージュ作成 | Halcyon - 5Gkyu</title>
+    <link rel="canonical" href="https://5gkyu.github.io/archive/app/collage-maker/">
+
+    <link rel="apple-touch-icon" sizes="180x180" href="https://5gkyu.github.io/icon/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="https://5gkyu.github.io/icon/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="https://5gkyu.github.io/icon/favicon-16x16.png">
+    <link rel="manifest" href="https://5gkyu.github.io/icon/site.webmanifest">
+
+    <meta property="og:title" content="画像コラージュ作成 | Halcyon - 5Gkyu">
+    <meta property="og:description" content="複数の画像を一枚に美しく織り上げる画像コラージュツール。">
+    <meta property="og:image" content="https://5gkyu.github.io/icon/ogp.png">
+    <meta property="og:url" content="https://5gkyu.github.io/archive/app/collage-maker/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Halcyon">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- JS読み込み前の画面隠蔽（チラつき防止） -->
+    <style id="fouc-prevent">
+        body {
+            opacity: 0 !important;
+            visibility: hidden !important;
+            background-color: #FBF6EA !important;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+
+    <style>
+        :root {
+            --clr-cream: #FBF6EA;
+            --clr-sage: #9AB08F;
+            --clr-peach: #EEAFA1;
+            --clr-dusty-blue: #92B5BC;
+            --clr-brown: #6A564A;
+        }
+
+        /* ============================================================
+           CollageMaker 専用スタイル
+        ============================================================ */
+        * {
+            box-sizing: border-box;
+            max-width: 100%;
+        }
+
+        .hl-input,
+        .hl-select {
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border: 1.5px solid rgba(106, 86, 74, 0.15);
+            font-family: var(--font-main);
+            color: var(--clr-brown);
+            background: #fff;
+            font-size: 0.9rem;
+            width: 100%;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .hl-input:focus,
+        .hl-select:focus {
+            border-color: var(--clr-sage);
+            box-shadow: 0 0 0 3px rgba(154, 176, 143, 0.2);
+        }
+
+        .settings-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+
+        .setting-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .setting-group label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--clr-sage);
+        }
+
+        .custom-inputs {
+            display: none;
+            gap: 8px;
+            align-items: center;
+            margin-top: 0.2rem;
+            flex-wrap: wrap;
+        }
+
+        .custom-inputs.active {
+            display: flex;
+        }
+
+        .custom-inputs input {
+            flex: 1;
+            min-width: 60px;
+        }
+
+        .custom-inputs span {
+            color: var(--clr-brown);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        /* プレビューエリア */
+        .preview-area {
+            position: relative;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 20px;
+            border: 2px dashed rgba(106, 86, 74, 0.2);
+            padding: 1.5rem;
+            box-sizing: border-box;
+            min-height: 350px;
+            max-height: 70vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .preview-area.has-image {
+            min-height: unset;
+        }
+
+        .preview-area.is-dragover {
+            border-color: var(--clr-sage);
+            background: rgba(154, 176, 143, 0.12);
+        }
+
+        .preview-area::before {
+            content: "タップ・ドロップで画像を追加";
+            position: absolute;
+            color: var(--clr-brown);
+            opacity: 0.4;
+            font-weight: 700;
+            font-size: 0.9rem;
+            z-index: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+
+        .preview-area.has-image::before {
+            opacity: 0;
+        }
+
+        .preview-area:not(.has-image) {
+            cursor: pointer;
+        }
+
+        .cm-main-upload-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.4rem;
+            background-color: var(--clr-sage);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(154, 176, 143, 0.35);
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            text-decoration: none;
+            border: none;
+            outline: none;
+        }
+
+        .cm-main-upload-btn:hover {
+            background-color: #899f7e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(154, 176, 143, 0.45);
+        }
+
+        .cm-main-upload-btn:active {
+            transform: translateY(0);
+        }
+
+        .cm-main-upload-btn svg {
+            width: 18px;
+            height: 18px;
+            stroke-width: 2.5;
+            display: block;
+        }
+
+        /* プレビューエリアの空状態UI */
+        .preview-empty-state {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            z-index: 5;
+            cursor: pointer;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .preview-area.has-image .preview-empty-state {
+            display: none !important;
+        }
+
+        .preview-empty-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 20px;
+            background: rgba(154, 176, 143, 0.18);
+            color: var(--clr-sage);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            transition: transform 0.2s ease, background-color 0.2s ease;
+        }
+
+        .preview-empty-state:hover .preview-empty-icon {
+            transform: scale(1.08);
+            background: rgba(154, 176, 143, 0.28);
+        }
+
+        .preview-empty-icon svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .preview-empty-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--clr-brown);
+            margin-bottom: 0.35rem;
+        }
+
+        .preview-empty-desc {
+            font-size: 0.85rem;
+            color: var(--clr-brown);
+            opacity: 0.7;
+            margin-bottom: 1.25rem;
+        }
+
+        .preview-center-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.8rem 1.8rem;
+            background-color: var(--clr-sage);
+            color: #FFFFFF;
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(154, 176, 143, 0.4);
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+            pointer-events: auto;
+            border: none;
+            outline: none;
+        }
+
+        .preview-center-btn:hover {
+            background-color: #899f7e;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(154, 176, 143, 0.5);
+        }
+
+        .preview-center-btn svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 2.5;
+            display: block;
+        }
+
+        .preview-actions-bar {
+            display: flex;
+            gap: 0.8rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .preview-actions-bar .cm-main-upload-btn {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .preview-actions-bar hl-button {
+            flex: 2;
+            min-width: 180px;
+        }
+
+        .visually-hidden-file-input {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        canvas {
+            display: none;
+        }
+
+        #imageWrapper {
+            position: relative;
+            max-width: 100%;
+            max-height: calc(70vh - 3rem);
+            display: none;
+            z-index: 1;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        #resultImage {
+            max-width: 100%;
+            max-height: calc(70vh - 3rem);
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            flex-shrink: 0;
+            display: block;
+            margin: 0 auto;
+            border-radius: 0;
+            box-shadow: none;
+            outline: 2px dashed rgba(106, 86, 74, 0.35);
+            background: repeating-conic-gradient(#e0d8cc 0% 25%, #f5f0e8 0% 50%) 0 0 / 16px 16px;
+            cursor: pointer;
+            transition: filter 0.2s ease;
+            min-width: 48px;
+            min-height: 48px;
+        }
+
+        #resultImage:hover {
+            filter: brightness(0.95);
+        }
+
+        .canvas-delete-btn {
+            position: absolute;
+            width: 36px;
+            height: 36px;
+            background-color: #C95D4A;
+            color: #FFFFFF;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            border: 2.5px solid #FFFFFF;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            z-index: 10;
+            transform: translate(-50%, -50%);
+            transition: transform 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .canvas-delete-btn svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            pointer-events: none;
+        }
+
+        .canvas-delete-btn:hover {
+            transform: translate(-50%, -50%) scale(1.15);
+            background-color: #B34836;
+            box-shadow: 0 6px 16px rgba(179, 72, 54, 0.4);
+        }
+
+        .canvas-delete-btn:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        /* プレビュー枠外のサイズ・レイアウト情報バー */
+        .preview-meta-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6rem 1.2rem;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1.5px solid rgba(106, 86, 74, 0.12);
+            border-radius: 12px;
+            padding: 0.65rem 1rem;
+            margin-bottom: 0.9rem;
+            font-size: 0.82rem;
+            color: var(--clr-brown);
+        }
+
+        .preview-meta-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .preview-meta-item hl-icon {
+            color: var(--clr-sage);
+            font-size: 0.95rem;
+        }
+
+        .preview-meta-label {
+            opacity: 0.75;
+            font-size: 0.78rem;
+        }
+
+        .preview-meta-item strong {
+            font-weight: 700;
+            color: var(--clr-brown);
+        }
+
+        /* 以前の枠内浮遊インジケーターは非表示（ウィンドウ外に統一） */
+        .size-indicator {
+            display: none !important;
+        }
+
+        /* サイドバー追従用のラッパー */
+        .sidebar-sticky {
+            position: sticky;
+            top: 90px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            height: max-content;
+        }
+
+        .sidebar-sticky .hl-sidebar-block {
+            margin-bottom: 0;
+        }
+
+        /* スマホ専用プロフィール（デスクトップでは非表示） */
+        .cm-mobile-profile {
+            display: none;
+        }
+
+        /* 保存ボタン（プレビュー下・常時インライン） */
+        #saveBtnContainer {
+            margin-top: 1rem;
+        }
+
+        /* スマホ専用インライン設定パネル */
+        .cm-mobile-settings {
+            display: none;
+            margin-top: 1.2rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 16px;
+            border: 1.5px solid rgba(106, 86, 74, 0.1);
+        }
+
+        .cm-mobile-settings .settings-panel {
+            gap: 1rem;
+        }
+
+        @media (max-width: 860px) {
+
+            /* このページはhl-layoutにエントリーアニメーションがあり、fixed要素の基準が崩れることがあるため打ち消す */
+            hl-layout.fluffy-entry {
+                transform: none !important;
+                animation: none !important;
+                opacity: 1 !important;
+            }
+
+            /* hl-layoutのスタッキングコンテキストを解除することで、
+               hl-app-sheetのz-indexがルートコンテキストに直接適用される */
+            hl-layout {
+                z-index: auto !important;
+            }
+
+            .hl-layout-sidebar {
+                display: block !important;
+            }
+
+            /* サイドバーのプロフィールは非表示（メインに表示する） */
+            .hl-layout-sidebar>hl-profile {
+                display: none !important;
+            }
+
+            .cm-btn-row {
+                flex-wrap: nowrap !important;
+            }
+
+            .cm-btn-caption {
+                display: none !important;
+            }
+
+            /* スマホ専用プロフィール表示 */
+            .cm-mobile-profile {
+                display: block;
+                margin-top: 1.5rem;
+            }
+
+            /* スマホでは hl-app-sheet のトグルボタンを非表示にする */
+            .hl-app-sheet-header-btn {
+                display: none !important;
+            }
+
+            /* スマホ専用インライン設定パネルを表示 */
+            .cm-mobile-settings {
+                display: block;
+            }
+
+
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+
+<body>
+
+    <site-header site-name="画像コラージュ作成"></site-header>
+
+    <hl-layout cols="2" class="fluffy-entry delay-1">
+
+        <!-- ==========================================
+             左側：メインエディタ
+        =========================================== -->
+        <div class="hl-layout-main">
+            <!--  パンくずリストを追加 (Archive > App > CollageMaker) -->
+            <hl-breadcrumb level1-name="Archive" level1-url="/archive/" level2-name="App" level2-url="/archive/app/"
+                current="画像コラージュ作成">
+            </hl-breadcrumb>
+
+            <page-title>画像コラージュ作成</page-title>
+            <div class="hl-content-text" style="margin-bottom: 1.5rem;">
+                複数の画像を一枚に織り上げて、美しいコラージュを作成します。
+            </div>
+
+            <!-- ファイル入力（非表示） -->
+            <input type="file" id="imageInput"
+                accept="image/*, .jpg, .jpeg, .png, .webp, .gif, .svg, .bmp, .heic, .heif" multiple
+                class="visually-hidden-file-input">
+
+            <hl-tabs>
+                <!-- タブ1: プレビュー -->
+                <div class="hl-tab-panel" data-label="プレビュー表示">
+                    <hl-alert style="margin-bottom: 0.8rem;">
+                        <hl-icon name="lightbulb"></hl-icon> プレビュー上の画像をタップして、削除や入れ替えができます
+                    </hl-alert>
+
+                    <div class="preview-meta-bar" id="previewMetaBar">
+                        <div class="preview-meta-item">
+                            <hl-icon name="ruler"></hl-icon>
+                            <span class="preview-meta-label">サイズ:</span>
+                            <strong id="metaSize">1200 x 630 px</strong>
+                        </div>
+                        <div class="preview-meta-item">
+                            <hl-icon name="layout"></hl-icon>
+                            <span class="preview-meta-label">グリッド:</span>
+                            <strong id="metaGrid">2行 x 2列 (1枠 約600 x 315 px)</strong>
+                        </div>
+                        <div class="preview-meta-item" id="metaCountItem">
+                            <hl-icon name="image"></hl-icon>
+                            <span class="preview-meta-label">画像:</span>
+                            <strong id="metaCount">0 / 4 枠</strong>
+                        </div>
+                        <div style="margin-left: auto; display: flex; align-items: center;">
+                            <hl-button id="resetBtn" variant="secondary" size="sm" icon="trash">リセット</hl-button>
+                        </div>
+                    </div>
+
+                    <div class="preview-area" id="previewArea">
+                        <div class="preview-empty-state" id="previewEmptyState" title="タップして画像を追加" aria-label="タップして画像を追加">
+                            <div class="preview-empty-icon">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                                    <polyline points="21 15 16 10 5 21"></polyline>
+                                </svg>
+                            </div>
+                            <div class="preview-empty-title">コラージュする画像を選択</div>
+                            <div class="preview-empty-desc">ここをタップして写真を選ぶか、ファイルをドロップしてください</div>
+                            <div class="preview-center-btn">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                                </svg>
+                                <span>画像を選択する</span>
+                            </div>
+                        </div>
+                        <canvas id="previewCanvas"></canvas>
+                        <div id="imageWrapper">
+                            <img id="resultImage" alt="生成された画像">
+                            <div id="canvasDeleteBtn" class="canvas-delete-btn" title="選択した画像を削除" aria-label="選択した画像を削除">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- プレビュー下アクションバー（画像配置時に表示） -->
+                    <div class="preview-actions-bar" id="saveBtnContainer" style="display: none;">
+                        <button type="button" class="cm-main-upload-btn" id="addMoreBtn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            <span>さらに画像を追加</span>
+                        </button>
+                        <hl-button id="saveBtn" icon="" block>画像を保存</hl-button>
+                    </div>
+
+                    <!-- スマホ専用インライン設定パネル -->
+                    <div class="cm-mobile-settings" id="mobileSettings">
+                        <div class="settings-panel">
+                            <div class="setting-group">
+                                <label><hl-icon name="ruler"></hl-icon> サイズ</label>
+                                <select id="sizePreset_m" class="hl-select">
+                                    <option value="1200,630">OGP画像 (1200x630)</option>
+                                    <option value="1280,670">note 見出し画像 (1280x670)</option>
+                                    <option value="1500,500">X(Twitter) ヘッダー (1500x500)</option>
+                                    <option value="1080,1080">Instagram スクエア (1080x1080)</option>
+                                    <option value="1080,1920">Instagram ストーリーズ (1080x1920)</option>
+                                    <option value="1920,1080">フルHD / YouTubeサムネ (1920x1080)</option>
+                                    <option value="custom">カスタム指定...</option>
+                                </select>
+                                <div class="custom-inputs" id="customSizeInputs_m">
+                                    <input type="number" id="customW_m" class="hl-input" value="1200" placeholder="幅">
+                                    <span>x</span>
+                                    <input type="number" id="customH_m" class="hl-input" value="630" placeholder="高さ">
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label><hl-icon name="layout"></hl-icon> レイアウト</label>
+                                <select id="layoutPreset_m" class="hl-select">
+                                    <option value="1,1">画像を追加してください</option>
+                                    <option value="custom">カスタム行列指定...</option>
+                                </select>
+                                <div class="custom-inputs" id="customGridInputs_m">
+                                    <input type="number" id="customRows_m" class="hl-input" value="2" min="1"
+                                        placeholder="行">
+                                    <span>行 x</span>
+                                    <input type="number" id="customCols_m" class="hl-input" value="2" min="1"
+                                        placeholder="列">
+                                    <span>列</span>
+                                </div>
+                            </div>
+                            <div class="setting-group">
+                                <label><hl-icon name="image"></hl-icon> 配置方法</label>
+                                <select id="fitMode_m" class="hl-select">
+                                    <option value="cover">中央で切り抜き (Cover)</option>
+                                    <option value="contain">全体を表示 (Contain)</option>
+                                    <option value="fill">枠に合わせて引き伸ばす (Fill)</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label><hl-icon name="floppy-disk"></hl-icon> 保存フォーマット</label>
+                                <select id="exportFormat_m" class="hl-select">
+                                    <option value="image/png">PNG (.png)</option>
+                                    <option value="image/jpeg">JPEG (.jpg)</option>
+                                    <option value="image/webp">WebP (.webp)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- タブ2: 使い方 -->
+                <div class="hl-tab-panel" data-label="使い方">
+                    <hl-step>
+                        <hl-step-item num="1" title="画像を追加する">
+                            上部の「写真を追加」ボタンを押し、コラージュしたい画像を選びます。JPGやPNGだけでなく、WebPやSVGにも対応しています。
+                        </hl-step-item>
+                        <hl-step-item num="2" title="レイアウトの調整">
+                            右側のサイドメニューから、サイズや自動生成されたレイアウト候補を選択し、お好みの形に調整してください。
+                        </hl-step-item>
+                        <hl-step-item num="3" title="画像の並び替え・削除">
+                            プレビュー上の画像を<strong>タップ</strong>すると選択され、右上に「削除ボタン」が現れます。別の画像をタップすると、位置を入れ替えることができます。
+                        </hl-step-item>
+                        <hl-step-item num="4" title="保存して完成">
+                            保存形式（PNG/JPEG/WebP）を選び、「画像を保存」ボタンを押すと、自動的にファイルがダウンロードされます。<br>画像が割り当てられていない空欄セルは、PNG・WebP形式では<strong>透明</strong>で保存されます。
+                        </hl-step-item>
+                        <hl-step-item num="5" title="スマートフォンでの操作">
+                            スマートフォンでは、「画像を保存」ボタンの下に設定パネルが直接表示されます。サイズや保存フォーマットはそこから変更できます。
+                        </hl-step-item>
+                    </hl-step>
+                </div>
+            </hl-tabs>
+
+            <!-- スマホ専用プロフィールカード -->
+            <div class="cm-mobile-profile">
+                <hl-profile></hl-profile>
+            </div>
+        </div>
+
+        <!-- ==========================================
+             右側：サイドバー設定
+        =========================================== -->
+        <aside class="hl-layout-sidebar">
+            <hl-profile></hl-profile>
+            <div class="sidebar-sticky" style="position: sticky; top: 100px;">
+
+                <hl-sidebar-box title="コラージュ設定" icon="gear">
+                    <div class="settings-panel">
+
+                        <div class="setting-group">
+                            <label><hl-icon name="ruler"></hl-icon> サイズ</label>
+                            <select id="sizePreset" class="hl-select">
+                                <option value="1200,630">OGP画像 (1200x630)</option>
+                                <option value="1280,670">note 見出し画像 (1280x670)</option>
+                                <option value="1500,500">X(Twitter) ヘッダー (1500x500)</option>
+                                <option value="1080,1080">Instagram スクエア (1080x1080)</option>
+                                <option value="1080,1920">Instagram ストーリーズ (1080x1920)</option>
+                                <option value="1920,1080">フルHD / YouTubeサムネ (1920x1080)</option>
+                                <option value="custom">カスタム指定...</option>
+                            </select>
+                            <div class="custom-inputs" id="customSizeInputs">
+                                <input type="number" id="customW" class="hl-input" value="1200" placeholder="幅">
+                                <span>x</span>
+                                <input type="number" id="customH" class="hl-input" value="630" placeholder="高さ">
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label><hl-icon name="layout"></hl-icon> レイアウト (自動計算)</label>
+                            <select id="layoutPreset" class="hl-select">
+                                <option value="1,1">画像を追加してください</option>
+                                <option value="custom">カスタム行列指定...</option>
+                            </select>
+                            <div class="custom-inputs" id="customGridInputs">
+                                <input type="number" id="customRows" class="hl-input" value="2" min="1" placeholder="行">
+                                <span>行 x</span>
+                                <input type="number" id="customCols" class="hl-input" value="2" min="1" placeholder="列">
+                                <span>列</span>
+                            </div>
+                        </div>
+
+                        <div class="setting-group">
+                            <label><hl-icon name="image"></hl-icon> 画像の配置方法</label>
+                            <select id="fitMode" class="hl-select">
+                                <option value="cover">中央で切り抜き (Cover)</option>
+                                <option value="contain">全体を表示 (Contain)</option>
+                                <option value="fill">枠に合わせて引き伸ばす (Fill)</option>
+                            </select>
+                        </div>
+
+                        <div class="setting-group" style="margin-top: 0.5rem;">
+                            <label><hl-icon name="floppy-disk"></hl-icon> 保存フォーマット</label>
+                            <select id="exportFormat" class="hl-select">
+                                <option value="image/png">PNG (.png)</option>
+                                <option value="image/jpeg">JPEG (.jpg)</option>
+                                <option value="image/webp">WebP (.webp)</option>
+                            </select>
+                        </div>
+
+                    </div>
+                </hl-sidebar-box>
+            </div>
+        </aside>
+    </hl-layout>
+
+    <site-footer copy="5Gkyu Apps"></site-footer>
+    <script src="/components/components.js"></script>
+
+    <!-- アプリケーションロジック -->
+    <script>
+        // DOM要素の取得
+        const imageInput = document.getElementById('imageInput');
+        const resetBtn = document.getElementById('resetBtn');
+        const previewArea = document.getElementById('previewArea');
+        const imageWrapper = document.getElementById('imageWrapper');
+        const canvas = document.getElementById('previewCanvas');
+        const resultImage = document.getElementById('resultImage');
+        const topIndicator = document.getElementById('sizeIndicatorTop');
+        const leftIndicator = document.getElementById('sizeIndicatorLeft');
+        const canvasDeleteBtn = document.getElementById('canvasDeleteBtn');
+        const ctx = canvas.getContext('2d');
+
+        const saveBtnContainer = document.getElementById('saveBtnContainer');
+        const saveBtn = document.getElementById('saveBtn');
+
+        // デスクトップ設定要素
+        const sizePreset = document.getElementById('sizePreset');
+        const layoutPreset = document.getElementById('layoutPreset');
+        const fitMode = document.getElementById('fitMode');
+        const exportFormat = document.getElementById('exportFormat');
+        const customSizeInputs = document.getElementById('customSizeInputs');
+        const customGridInputs = document.getElementById('customGridInputs');
+        const customW = document.getElementById('customW');
+        const customH = document.getElementById('customH');
+        const customRows = document.getElementById('customRows');
+        const customCols = document.getElementById('customCols');
+
+        // モバイル設定要素
+        const sizePreset_m = document.getElementById('sizePreset_m');
+        const layoutPreset_m = document.getElementById('layoutPreset_m');
+        const fitMode_m = document.getElementById('fitMode_m');
+        const exportFormat_m = document.getElementById('exportFormat_m');
+        const customSizeInputs_m = document.getElementById('customSizeInputs_m');
+        const customGridInputs_m = document.getElementById('customGridInputs_m');
+        const customW_m = document.getElementById('customW_m');
+        const customH_m = document.getElementById('customH_m');
+        const customRows_m = document.getElementById('customRows_m');
+        const customCols_m = document.getElementById('customCols_m');
+
+        let imageObjects = [];
+        let selectedId = null;
+        let currentDrawRows = 1;
+        let currentDrawCols = 1;
+
+        // デスクトップとモバイルの設定値を完全に双方向同期
+        function syncSettings(source) {
+            const isDesktop = (source === 'desktop');
+            const srcSize = isDesktop ? sizePreset : sizePreset_m;
+            const dstSize = isDesktop ? sizePreset_m : sizePreset;
+            const srcLayout = isDesktop ? layoutPreset : layoutPreset_m;
+            const dstLayout = isDesktop ? layoutPreset_m : layoutPreset;
+            const srcFit = isDesktop ? fitMode : fitMode_m;
+            const dstFit = isDesktop ? fitMode_m : fitMode;
+            const srcFormat = isDesktop ? exportFormat : exportFormat_m;
+            const dstFormat = isDesktop ? exportFormat_m : exportFormat;
+
+            const srcW = isDesktop ? customW : customW_m;
+            const dstW = isDesktop ? customW_m : customW;
+            const srcH = isDesktop ? customH : customH_m;
+            const dstH = isDesktop ? customH_m : customH;
+            const srcR = isDesktop ? customRows : customRows_m;
+            const dstR = isDesktop ? customRows_m : customRows;
+            const srcC = isDesktop ? customCols : customCols_m;
+            const dstC = isDesktop ? customCols_m : customCols;
+
+            if (dstSize && srcSize) dstSize.value = srcSize.value;
+            if (dstLayout && srcLayout) dstLayout.value = srcLayout.value;
+            if (dstFit && srcFit) dstFit.value = srcFit.value;
+            if (dstFormat && srcFormat) dstFormat.value = srcFormat.value;
+
+            if (dstW && srcW) dstW.value = srcW.value;
+            if (dstH && srcH) dstH.value = srcH.value;
+            if (dstR && srcR) dstR.value = srcR.value;
+            if (dstC && srcC) dstC.value = srcC.value;
+
+            const isCustomSize = ((srcSize && srcSize.value === 'custom') || (dstSize && dstSize.value === 'custom'));
+            if (customSizeInputs) customSizeInputs.classList.toggle('active', isCustomSize);
+            if (customSizeInputs_m) customSizeInputs_m.classList.toggle('active', isCustomSize);
+
+            const isCustomGrid = ((srcLayout && srcLayout.value === 'custom') || (dstLayout && dstLayout.value === 'custom'));
+            if (customGridInputs) customGridInputs.classList.toggle('active', isCustomGrid);
+            if (customGridInputs_m) customGridInputs_m.classList.toggle('active', isCustomGrid);
+        }
+
+        // レイアウト選択肢の更新（デスクトップとモバイルの両方を一括同期）
+        function updateLayoutOptions(count) {
+            const currentVal = layoutPreset.value || (layoutPreset_m ? layoutPreset_m.value : '');
+            let optionsHtml = '';
+
+            if (count === 0) {
+                optionsHtml = `<option value="1,1">画像を追加してください</option><option value="custom">カスタム行列指定...</option>`;
+            } else {
+                for (let i = 1; i <= count; i++) {
+                    if (count % i === 0) {
+                        const r = i;
+                        const c = count / i;
+                        let label = `${r}x${c} グリッド`;
+                        if (r === 1) label = `横並び (${c}枚)`;
+                        if (c === 1) label = `縦並び (${r}枚)`;
+                        optionsHtml += `<option value="${r},${c}">${label}</option>`;
+                    }
+                }
+                optionsHtml += `<option value="custom">カスタム行列指定...</option>`;
+            }
+
+            if (layoutPreset) layoutPreset.innerHTML = optionsHtml;
+            if (layoutPreset_m) layoutPreset_m.innerHTML = optionsHtml;
+
+            const optsArray = Array.from((layoutPreset && layoutPreset.options) ? layoutPreset.options : []);
+            const found = optsArray.some(opt => opt.value === currentVal);
+
+            if (found) {
+                if (layoutPreset) layoutPreset.value = currentVal;
+                if (layoutPreset_m) layoutPreset_m.value = currentVal;
+            } else if (currentVal === 'custom') {
+                if (layoutPreset) layoutPreset.value = 'custom';
+                if (layoutPreset_m) layoutPreset_m.value = 'custom';
+            } else {
+                const validOpts = optsArray.filter(opt => opt.value !== 'custom');
+                const middleIdx = Math.max(0, Math.floor((validOpts.length - 1) / 2));
+                const defaultVal = validOpts[middleIdx] ? validOpts[middleIdx].value : '1,1';
+                if (layoutPreset) layoutPreset.value = defaultVal;
+                if (layoutPreset_m) layoutPreset_m.value = defaultVal;
+            }
+
+            syncSettings('desktop');
+        }
+
+        // 現在のキャンバスサイズ（幅・高さ）を取得
+        function getCanvasDimensions() {
+            let cw = 1200, ch = 630;
+            const currentSizeVal = sizePreset.value || (sizePreset_m ? sizePreset_m.value : '1200,630');
+            if (currentSizeVal === 'custom') {
+                const wInput = customW.value || (customW_m ? customW_m.value : '1200');
+                const hInput = customH.value || (customH_m ? customH_m.value : '630');
+                cw = Math.max(10, parseInt(wInput, 10) || 1200);
+                ch = Math.max(10, parseInt(hInput, 10) || 630);
+            } else if (currentSizeVal.includes(',')) {
+                [cw, ch] = currentSizeVal.split(',').map(Number);
+            }
+            return { cw, ch };
+        }
+
+        // 現在の行列（行・列）を取得
+        function getGridDimensions() {
+            let rows = 1, cols = 1;
+            const currentLayoutVal = layoutPreset.value || (layoutPreset_m ? layoutPreset_m.value : '1,1');
+            if (currentLayoutVal === 'custom') {
+                const rInput = customRows.value || (customRows_m ? customRows_m.value : '2');
+                const cInput = customCols.value || (customCols_m ? customCols_m.value : '2');
+                rows = Math.max(1, parseInt(rInput, 10) || 1);
+                cols = Math.max(1, parseInt(cInput, 10) || 1);
+            } else if (currentLayoutVal.includes(',')) {
+                [rows, cols] = currentLayoutVal.split(',').map(Number);
+            }
+            return { rows, cols };
+        }
+
+        // キャンバスの描画更新
+        function updateCanvas(isExport = false) {
+            const { cw, ch } = getCanvasDimensions();
+            const { rows, cols } = getGridDimensions();
+            currentDrawRows = rows;
+            currentDrawCols = cols;
+
+            canvas.width = cw;
+            canvas.height = ch;
+            ctx.clearRect(0, 0, cw, ch);
+
+            const cellW = cw / cols;
+            const cellH = ch / rows;
+            const mode = fitMode.value || (fitMode_m ? fitMode_m.value : 'cover');
+
+            // サイズインジケーターの更新
+            const totalCells = rows * cols;
+            const imgCount = imageObjects.length;
+            let statusSuffix = '';
+            if (imgCount > 0 && imgCount < totalCells) {
+                statusSuffix = ` (${imgCount}/${totalCells}枠)`;
+            } else if (imgCount > totalCells) {
+                statusSuffix = ` (${totalCells}枠 / ${imgCount - totalCells}枚超過)`;
+            }
+
+            // ウィンドウ外のサイズ・レイアウト情報バーの更新
+            const metaSize = document.getElementById('metaSize');
+            const metaGrid = document.getElementById('metaGrid');
+            const metaCount = document.getElementById('metaCount');
+
+            if (metaSize) metaSize.textContent = `${cw} x ${ch} px`;
+            if (metaGrid) metaGrid.textContent = `${rows}行 x ${cols}列 (1枠 約${Math.round(cellW)} x ${Math.round(cellH)} px)`;
+            if (metaCount) {
+                if (imgCount === 0) {
+                    metaCount.textContent = `0 / ${totalCells} 枠 (未配置)`;
+                } else if (imgCount <= totalCells) {
+                    metaCount.textContent = `${imgCount} / ${totalCells} 枠`;
+                } else {
+                    metaCount.textContent = `${totalCells} / ${totalCells} 枠 (${imgCount - totalCells}枚超過)`;
+                }
+            }
+
+            if (topIndicator) topIndicator.textContent = `W: ${cw}px (1枠: ${Math.round(cellW)}px)${statusSuffix}`;
+            if (leftIndicator) leftIndicator.textContent = `H: ${ch}px (1枠: ${Math.round(cellH)}px)`;
+
+            // 画像が0枚の時のプレースホルダー表示
+            if (imgCount === 0) {
+                if (!isExport) {
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.4)';
+                    ctx.fillRect(0, 0, cw, ch);
+
+                    // セルごとの破線ガイド
+                    ctx.strokeStyle = 'rgba(106, 86, 74, 0.25)';
+                    ctx.lineWidth = Math.max(1, Math.min(cw, ch) * 0.003);
+                    ctx.setLineDash([8, 6]);
+
+                    for (let r = 0; r < rows; r++) {
+                        for (let c = 0; c < cols; c++) {
+                            const dx = c * cellW;
+                            const dy = r * cellH;
+                            ctx.strokeRect(dx + 2, dy + 2, cellW - 4, cellH - 4);
+                        }
+                    }
+                    ctx.restore();
+
+                    resultImage.src = canvas.toDataURL('image/png');
+                    resultImage.style.aspectRatio = `${cw} / ${ch}`;
+                    imageWrapper.style.display = 'flex';
+                    previewArea.classList.remove('has-image');
+                    canvasDeleteBtn.style.display = 'none';
+                    saveBtnContainer.style.display = 'none';
+                }
+                return;
+            }
+
+            // 画像の描画
+            imageObjects.forEach((obj, i) => {
+                if (i >= totalCells) return;
+
+                const r = Math.floor(i / cols);
+                const c = i % cols;
+                const dx = c * cellW;
+                const dy = r * cellH;
+                const img = obj.img;
+
+                if (mode === 'fill') {
+                    ctx.drawImage(img, dx, dy, cellW, cellH);
+                } else {
+                    let scale;
+                    if (mode === 'cover') {
+                        scale = Math.max(cellW / img.width, cellH / img.height);
+                    } else {
+                        scale = Math.min(cellW / img.width, cellH / img.height);
+                    }
+
+                    const sw = cellW / scale;
+                    const sh = cellH / scale;
+                    const sx = (img.width - sw) / 2;
+                    const sy = (img.height - sh) / 2;
+
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.rect(dx, dy, cellW, cellH);
+                    ctx.clip();
+                    ctx.drawImage(img, sx, sy, sw, sh, dx, dy, cellW, cellH);
+                    ctx.restore();
+                }
+
+                // 選択中ハイライト（エクスポート時は描画しない）
+                if (!isExport && obj.id === selectedId) {
+                    ctx.save();
+                    ctx.strokeStyle = "#EEAFA1";
+                    ctx.lineWidth = Math.max(4, Math.min(cw, ch) * 0.015);
+                    ctx.strokeRect(dx, dy, cellW, cellH);
+                    ctx.fillStyle = "rgba(238, 175, 161, 0.25)";
+                    ctx.fillRect(dx, dy, cellW, cellH);
+                    ctx.restore();
+                }
+            });
+
+            // プレビュー時のみ、空き枠（画像未設定セル）に点線ガイドを描画
+            if (!isExport && imgCount < totalCells) {
+                ctx.save();
+                ctx.strokeStyle = "rgba(106, 86, 74, 0.3)";
+                ctx.lineWidth = Math.max(1, Math.min(cw, ch) * 0.003);
+                ctx.setLineDash([6, 6]);
+
+                for (let i = imgCount; i < totalCells; i++) {
+                    const r = Math.floor(i / cols);
+                    const c = i % cols;
+                    const dx = c * cellW;
+                    const dy = r * cellH;
+                    ctx.strokeRect(dx + 2, dy + 2, cellW - 4, cellH - 4);
+                }
+                ctx.restore();
+            }
+
+            if (!isExport) {
+                resultImage.src = canvas.toDataURL('image/png');
+                resultImage.style.aspectRatio = `${cw} / ${ch}`;
+                imageWrapper.style.display = 'flex';
+                previewArea.classList.add('has-image');
+
+                if (selectedId !== null) {
+                    const idx = imageObjects.findIndex(o => o.id === selectedId);
+                    if (idx !== -1 && idx < totalCells) {
+                        const r = Math.floor(idx / cols);
+                        const c = idx % cols;
+                        const leftPercent = ((c + 1) / cols) * 100;
+                        const topPercent = (r / rows) * 100;
+
+                        canvasDeleteBtn.style.left = `${leftPercent}%`;
+                        canvasDeleteBtn.style.top = `${topPercent}%`;
+                        canvasDeleteBtn.style.display = 'flex';
+                    } else {
+                        canvasDeleteBtn.style.display = 'none';
+                    }
+                } else {
+                    canvasDeleteBtn.style.display = 'none';
+                }
+
+                saveBtnContainer.style.display = 'flex';
+            }
+        }
+
+        // セレクトボックス変更時のハンドラ設定
+        [sizePreset, layoutPreset, fitMode, exportFormat].forEach(el => {
+            if (el) {
+                el.addEventListener('change', () => {
+                    syncSettings('desktop');
+                    updateCanvas();
+                });
+            }
+        });
+
+        [sizePreset_m, layoutPreset_m, fitMode_m, exportFormat_m].forEach(el => {
+            if (el) {
+                el.addEventListener('change', () => {
+                    syncSettings('mobile');
+                    updateCanvas();
+                });
+            }
+        });
+
+        // カスタム入力値変更時のハンドラ設定（デスクトップ）
+        [customW, customH, customRows, customCols].forEach(el => {
+            if (el) {
+                el.addEventListener('input', () => {
+                    syncSettings('desktop');
+                    updateCanvas();
+                });
+            }
+        });
+
+        // カスタム入力値変更時のハンドラ設定（モバイル）
+        [customW_m, customH_m, customRows_m, customCols_m].forEach(el => {
+            if (el) {
+                el.addEventListener('input', () => {
+                    syncSettings('mobile');
+                    updateCanvas();
+                });
+            }
+        });
+
+        // イベント委譲（万一DOMノードの再構築が起きても確実に捕捉）
+        document.addEventListener('change', (e) => {
+            const target = e.target;
+            if (!target) return;
+            if (target.id === 'sizePreset' || target.id === 'layoutPreset' || target.id === 'fitMode' || target.id === 'exportFormat') {
+                syncSettings('desktop');
+                updateCanvas();
+            } else if (target.id === 'sizePreset_m' || target.id === 'layoutPreset_m' || target.id === 'fitMode_m' || target.id === 'exportFormat_m') {
+                syncSettings('mobile');
+                updateCanvas();
+            }
+        });
+
+        document.addEventListener('input', (e) => {
+            const target = e.target;
+            if (!target) return;
+            if (['customW', 'customH', 'customRows', 'customCols'].includes(target.id)) {
+                syncSettings('desktop');
+                updateCanvas();
+            } else if (['customW_m', 'customH_m', 'customRows_m', 'customCols_m'].includes(target.id)) {
+                syncSettings('mobile');
+                updateCanvas();
+            }
+        });
+
+        // リセットボタン
+        resetBtn.addEventListener('click', () => {
+            if (confirm("すべての画像をクリアしますか？")) {
+                imageObjects = [];
+                selectedId = null;
+                updateLayoutOptions(0);
+                updateCanvas();
+                if (window.HlToast) HlToast.show('<hl-icon name="trash"></hl-icon> リセットしました');
+            }
+        });
+
+        // 画像ファイルの読み込み（iPad / iOS Safari 対応）
+        async function addImagesFromFiles(files) {
+            const isImageFile = (file) => {
+                if (!file) return false;
+                // MIMEタイプ判定
+                if (file.type && file.type.startsWith('image/')) return true;
+                // iOS Safari 等で file.type が空文字列の場合の拡張子フォールバック
+                const name = (file.name || '').toLowerCase();
+                return /\.(jpe?g|png|webp|gif|svg|bmp|heic|heif|tiff?)$/i.test(name) || !file.type;
+            };
+
+            const imageFiles = (files || []).filter(isImageFile);
+            if (imageFiles.length === 0) {
+                if (files && files.length > 0 && window.HlToast) {
+                    HlToast.show('<hl-icon name="alert-circle"></hl-icon> 対応していない画像形式です');
+                }
+                return;
+            }
+
+            let addedCount = 0;
+            for (const file of imageFiles) {
+                try {
+                    const img = await loadImage(file);
+                    if (img && img.width > 0 && img.height > 0) {
+                        imageObjects.push({ id: Date.now() + Math.random(), img: img });
+                        addedCount++;
+                    }
+                } catch (e) {
+                    console.warn('[CollageMaker] 画像読み込みエラー:', e);
+                }
+            }
+
+            if (addedCount > 0) {
+                updateLayoutOptions(imageObjects.length);
+                updateCanvas();
+                if (window.HlToast) HlToast.show('<hl-icon name="image"></hl-icon> 画像を追加しました');
+            } else {
+                if (window.HlToast) HlToast.show('<hl-icon name="alert-circle"></hl-icon> 画像を読み込めませんでした');
+            }
+
+            const tabsBtns = document.querySelectorAll('.hl-tabs-btn');
+            if (tabsBtns[0]) tabsBtns[0].click();
+        }
+
+        // ファイル選択ダイアログの起動
+        function openFilePicker() {
+            if (imageInput) {
+                imageInput.click();
+            }
+        }
+
+        // プレビュー下の「さらに画像を追加」ボタン
+        const addMoreBtn = document.getElementById('addMoreBtn');
+        if (addMoreBtn) {
+            addMoreBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openFilePicker();
+            });
+        }
+
+        // プレビューエリア中央の空状態カードクリック
+        const previewEmptyState = document.getElementById('previewEmptyState');
+        if (previewEmptyState) {
+            previewEmptyState.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                openFilePicker();
+            });
+        }
+
+        // input[type=file] の change イベント
+        imageInput.addEventListener('change', async (e) => {
+            const files = Array.from(e.target.files || []);
+            if (files.length > 0) {
+                await addImagesFromFiles(files);
+            }
+            imageInput.value = "";
+        });
+
+        // プレビューエリアをクリックした際のファイル選択
+        previewArea.addEventListener('click', (e) => {
+            if (e.target.closest('#canvasDeleteBtn') || e.target.closest('#resultImage')) return;
+            if (imageObjects.length === 0 || e.target === previewArea) {
+                openFilePicker();
+            }
+        });
+
+        // ドラッグ&ドロップ
+        previewArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            previewArea.classList.add('is-dragover');
+        });
+
+        previewArea.addEventListener('dragleave', (e) => {
+            if (!previewArea.contains(e.relatedTarget)) {
+                previewArea.classList.remove('is-dragover');
+            }
+        });
+
+        previewArea.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            previewArea.classList.remove('is-dragover');
+            const files = Array.from((e.dataTransfer && e.dataTransfer.files) ? e.dataTransfer.files : []);
+            if (files.length > 0) {
+                await addImagesFromFiles(files);
+            }
+        });
+
+        document.addEventListener('dragover', (e) => e.preventDefault());
+        document.addEventListener('drop', (e) => {
+            if (!previewArea.contains(e.target)) e.preventDefault();
+        });
+
+        // 画像の読み込み処理（FileReader + DataURL + タイムアウトで確実に resolve）
+        function loadImage(file) {
+            return new Promise((resolve) => {
+                const setupImage = (src, revokeUrl) => {
+                    const img = new Image();
+                    let isDone = false;
+
+                    const timer = setTimeout(() => {
+                        if (!isDone) {
+                            isDone = true;
+                            if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (e) {}
+                            resolve(null);
+                        }
+                    }, 8000);
+
+                    img.onload = () => {
+                        if (!isDone) {
+                            isDone = true;
+                            clearTimeout(timer);
+                            if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (e) {}
+                            resolve(img);
+                        }
+                    };
+
+                    img.onerror = () => {
+                        if (!isDone) {
+                            isDone = true;
+                            clearTimeout(timer);
+                            if (revokeUrl) try { URL.revokeObjectURL(revokeUrl); } catch (e) {}
+                            resolve(null);
+                        }
+                    };
+
+                    img.src = src;
+                };
+
+                // FileReader を優先（iOS Safari でのメモリ権限・キャッシュ問題を防ぐ）
+                if (typeof FileReader !== 'undefined') {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        setupImage(e.target.result, null);
+                    };
+                    reader.onerror = () => {
+                        try {
+                            const blobUrl = URL.createObjectURL(file);
+                            setupImage(blobUrl, blobUrl);
+                        } catch (err) {
+                            resolve(null);
+                        }
+                    };
+                    try {
+                        reader.readAsDataURL(file);
+                        return;
+                    } catch (err) {
+                        // フォールバックへ
+                    }
+                }
+
+                // フォールバック: createObjectURL
+                try {
+                    const blobUrl = URL.createObjectURL(file);
+                    setupImage(blobUrl, blobUrl);
+                } catch (err) {
+                    resolve(null);
+                }
+            });
+        }
+
+        // 画像クリック時の選択・並び替え
+        resultImage.addEventListener('click', (e) => {
+            if (imageObjects.length === 0) {
+                openFilePicker();
+                return;
+            }
+
+            const rect = resultImage.getBoundingClientRect();
+            const px = (e.clientX - rect.left) / rect.width;
+            const py = (e.clientY - rect.top) / rect.height;
+
+            const c = Math.floor(px * currentDrawCols);
+            const r = Math.floor(py * currentDrawRows);
+            const idx = r * currentDrawCols + c;
+
+            if (idx < imageObjects.length) {
+                const targetId = imageObjects[idx].id;
+
+                if (selectedId === null) {
+                    selectedId = targetId;
+                } else if (selectedId === targetId) {
+                    selectedId = null;
+                } else {
+                    const idx1 = imageObjects.findIndex(o => o.id === selectedId);
+                    const idx2 = imageObjects.findIndex(o => o.id === targetId);
+                    [imageObjects[idx1], imageObjects[idx2]] = [imageObjects[idx2], imageObjects[idx1]];
+                    selectedId = null;
+                }
+                updateCanvas();
+            } else {
+                // 空き枠をクリックした場合は追加ファイル選択を開く
+                openFilePicker();
+            }
+        });
+
+        // 削除ボタン
+        canvasDeleteBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (selectedId) {
+                imageObjects = imageObjects.filter(o => o.id !== selectedId);
+                selectedId = null;
+                updateLayoutOptions(imageObjects.length);
+                updateCanvas();
+            }
+        });
+
+        // ファイル名の生成
+        function getFormattedFileName(ext) {
+            const d = new Date();
+            const yyyy = d.getFullYear();
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const dd = String(d.getDate()).padStart(2, '0');
+            const currentDate = `${yyyy}${mm}${dd}`;
+
+            let storedDate = localStorage.getItem('cm_lastDownloadDate');
+            let storedCount = localStorage.getItem('cm_downloadCount');
+
+            let currentCount = 1;
+            if (storedDate === currentDate && storedCount) {
+                currentCount = parseInt(storedCount, 10) + 1;
+            }
+
+            localStorage.setItem('cm_lastDownloadDate', currentDate);
+            localStorage.setItem('cm_downloadCount', currentCount.toString());
+
+            const sequence = String(currentCount).padStart(3, '0');
+            return `collagemaker_${currentDate}_${sequence}.${ext}`;
+        }
+
+        // 保存実行
+        function doSave() {
+            const prevSelectedId = selectedId;
+            selectedId = null;
+
+            // ガイド線や選択枠を除外した純粋な画像を再描画
+            updateCanvas(true);
+
+            const format = exportFormat.value || (exportFormat_m ? exportFormat_m.value : 'image/png');
+            let ext = format.split('/')[1] || 'png';
+            if (ext === 'jpeg') ext = 'jpg';
+
+            let dataUrl;
+            if (format === 'image/jpeg') {
+                const exportCanvas = document.createElement('canvas');
+                exportCanvas.width = canvas.width;
+                exportCanvas.height = canvas.height;
+                const exportCtx = exportCanvas.getContext('2d');
+                exportCtx.fillStyle = '#FFFFFF';
+                exportCtx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
+                exportCtx.drawImage(canvas, 0, 0);
+                dataUrl = exportCanvas.toDataURL(format, 0.9);
+            } else if (format === 'image/webp') {
+                dataUrl = canvas.toDataURL(format, 0.9);
+            } else {
+                dataUrl = canvas.toDataURL(format);
+            }
+
+            const filename = getFormattedFileName(ext);
+            const a = document.createElement('a');
+            a.href = dataUrl;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+
+            if (window.HlToast) HlToast.show(` ${filename} を保存しました`);
+
+            selectedId = prevSelectedId;
+            updateCanvas(false);
+        }
+
+        saveBtn.addEventListener('click', () => {
+            doSave();
+        });
+
+        // 初期化処理
+        updateLayoutOptions(0);
+        updateCanvas();
+    </script>
+</body>
+
+</html>
