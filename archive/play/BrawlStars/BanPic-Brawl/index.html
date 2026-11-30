@@ -11685,7 +11685,23 @@
                             picks.push(pickId);
 
                             const updateData = {};
-                            renderCharacterGrid();
+                            if (isBlue) {
+                                updateData.bluePicks = picks;
+                                updateData.blueConfirmed = true;
+                            } else {
+                                updateData.redPicks = picks;
+                                updateData.redConfirmed = true;
+                            }
+
+                            update(gameRef, updateData).then(() => {
+                                banpicState.selectedCharacters = [];
+                                updateConfirmButton();
+                                renderCharacterGrid();
+                            }).catch(err => {
+                                console.error('PICK確定エラー:', err);
+                                banpicState.confirmed = false;
+                                alert('確定に失敗しました');
+                            });
                         }).catch(err => {
                             console.error('PICK確定エラー:', err);
                             banpicState.confirmed = false;
