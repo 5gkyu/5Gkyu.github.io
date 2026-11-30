@@ -13097,14 +13097,9 @@
                 event.preventDefault();
             }, { passive: false });
 
-            // ダブルタップによる拡大を禁止
-            let lastTouchEnd = 0;
-            document.addEventListener('touchend', function (event) {
-                const now = (new Date()).getTime();
-                if (now - lastTouchEnd <= 300) {
-                    event.preventDefault();
-                }
-                lastTouchEnd = now;
+            // iOSのジェスチャー拡大のみ抑止（touchendのpreventDefaultは2回目タップのclickを殺すため使わない）
+            document.addEventListener('gesturestart', function (event) {
+                event.preventDefault();
             }, { passive: false });
         });
     </script>
