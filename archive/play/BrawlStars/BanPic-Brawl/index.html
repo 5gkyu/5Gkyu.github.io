@@ -11272,15 +11272,6 @@
                                                     bluePicks: [],
                                                     redPicks: [],
                                                     blueConfirmed: false,
-                                            if (amHost) {
-                                                set(gameRef, {
-                                                    phase: 'ban',
-                                                    phaseIndex: 0,
-                                                    blueBans: [],
-                                                    redBans: [],
-                                                    bluePicks: [],
-                                                    redPicks: [],
-                                                    blueConfirmed: false,
                                                     redConfirmed: false
                                                 }).catch(e => console.warn('failed to init game node', e));
                                             }
