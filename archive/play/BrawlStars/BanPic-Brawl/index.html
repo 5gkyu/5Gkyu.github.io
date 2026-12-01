@@ -6382,9 +6382,8 @@
             margin-left: calc(var(--bp2-slant) * -1);
             padding-left: 0;
             background:
-                radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.035) 0 18px, transparent 19px) 0 0 / 90px 90px,
-                radial-gradient(circle at 70% 75%, rgba(255, 255, 255, 0.03) 0 14px, transparent 15px) 0 0 / 90px 90px,
-                var(--bp2-navy);
+                linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0%, transparent 45%, rgba(0, 0, 0, 0.18) 100%),
+                linear-gradient(180deg, #243866 0%, var(--bp2-navy) 55%, #131c36 100%);
         }
 
         /* ツールバー（左端のバナーが斜め境界に隠れないよう左余白を確保） */
@@ -8049,8 +8048,6 @@
             <h2 class="portrait-lock-title" id="portrait-lock-title">横画面にしてご利用ください</h2>
             <p class="portrait-lock-desc" id="portrait-lock-desc">このアプリは横画面専用です。端末を横に回転させると自動で使えるようになります。</p>
             <div class="portrait-lock-actions">
-                <button type="button" id="portrait-settings-btn"
-                    class="btn btn-secondary portrait-lock-btn">アカウント設定（Googleログイン）</button>
                 <button type="button" id="portrait-landscape-btn"
                     class="btn btn-primary portrait-lock-btn">全画面・横向きで開く（対応端末）</button>
             </div>
@@ -8134,8 +8131,8 @@
                                 <span>音量テスト</span>
                             </button>
                             <input type="range" id="lobby-volume-slider" class="lobby-volume-slider" min="0" max="100"
-                                value="10" aria-label="効果音の音量">
-                            <span id="lobby-volume-value" class="lobby-volume-value">10%</span>
+                                value="50" aria-label="効果音の音量">
+                            <span id="lobby-volume-value" class="lobby-volume-value">50%</span>
                         </div>
 
                         <!-- プロフィール・ユーザー情報ボタン -->
@@ -8368,6 +8365,7 @@
                             <div class="phase-step" data-phase="pic6">6</div>
                             <div class="phase-step" data-phase="done">終了</div>
                         </div>
+                        <button class="bp2-tool-btn" id="sort-toggle-btn" type="button" title="表示順を変更">レア度順</button>
                         <button class="bp2-fav-toggle-btn active" id="name-toggle-btn" type="button" aria-pressed="true"
                             title="キャラ名の表示を切り替え">
                             <span class="fav-check-box" aria-hidden="true">
@@ -8378,7 +8376,6 @@
                             </span>
                             <span class="name-toggle-label">名前</span>
                         </button>
-                        <button class="bp2-tool-btn" id="sort-toggle-btn" type="button" title="表示順を変更">レア度順</button>
                         <button class="bp2-fav-toggle-btn active" id="fav-priority-toggle-btn" type="button"
                             aria-pressed="true" title="お気に入り優先表示を切り替え">
                             <span class="fav-check-box" aria-hidden="true">
@@ -8628,7 +8625,7 @@
                     アイコンを変更
                 </button>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="display-name-group">
                 <label>表示名</label>
                 <input type="text" id="display-name-input" placeholder="名前を入力" maxlength="10">
             </div>
@@ -8773,9 +8770,9 @@
             _volume: (() => {
                 try {
                     const v = parseFloat(localStorage.getItem('banpicVolume'));
-                    return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.1;
+                    return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5;
                 } catch (e) {
-                    return 0.1;
+                    return 0.5;
                 }
             })(),
             // デコード済みバッファ格納先
@@ -8825,7 +8822,7 @@
             // 音量設定（0.0〜1.0）
             setVolume: function (vol) {
                 const clamped = Math.max(0, Math.min(1, Number(vol)));
-                this._volume = Number.isFinite(clamped) ? clamped : 0.1;
+                this._volume = Number.isFinite(clamped) ? clamped : 0.5;
                 if (this._gainNode) {
                     this._gainNode.gain.value = this._volume;
                 }
@@ -8927,7 +8924,6 @@
                     const playNow = () => {
                         const source = ctx.createBufferSource();
                         source.buffer = buffer;
-                        source.connect(ctx.destination);
                         source.connect(this._getGainNode());
                         source.start(0);
                     };
@@ -8975,7 +8971,6 @@
                 const source = ctx.createBufferSource();
                 source.buffer = buffer;
                 source.loop = true;
-                source.connect(ctx.destination);
                 source.connect(this._getGainNode());
                 source.start(0);
                 this._loopSources[key] = source;
@@ -9522,12 +9517,12 @@
             // orderByChildを使わずにシンプルにリスナーを設定（DBルールとの互換性向上）
             roomsListener = onValue(roomsRef, (snapshot) => {
                 const allRooms = snapshot.val() || {};
-                // クライアント側でopenなルームをフィルター
+                // クライアント側でopen/playingなルームをフィルター
                 const rooms = {};
                 Object.entries(allRooms).forEach(([id, room]) => {
                     if (room.meta && isStaleRoom(room.meta)) {
                         remove(ref(database, `rooms/${id}`)).catch(e => console.warn('stale room remove failed', e));
-                    } else if (room.meta && room.meta.state === 'open') {
+                    } else if (room.meta && (room.meta.state === 'open' || room.meta.state === 'playing')) {
                         rooms[id] = room;
                     }
                 });
@@ -9631,8 +9626,8 @@
 
         function renderRoomList(rooms) {
             const roomEntries = Object.entries(rooms).filter(([id, room]) => {
-                // openステータスのみ表示 + undefinedルーム名・古いルームは除外
-                if (!room.meta || room.meta.state !== 'open') return false;
+                // open / playing ステータスを表示 + undefinedルーム名・古いルームは除外
+                if (!room.meta || (room.meta.state !== 'open' && room.meta.state !== 'playing')) return false;
                 if (!room.meta.roomName) return false;
                 if (isStaleRoom(room.meta)) {
                     // 古いルームは自動削除を試みる
@@ -9662,6 +9657,7 @@
                 const meta = room.meta;
                 const hasPassword = !!meta.passwordHash;
                 const playerCount = meta.guestId ? 2 : 1;
+                const isPlaying = (meta.state === 'playing' || playerCount >= 2);
                 const isAdmin = (currentUserId === ADMIN_USER_ID);
                 const modeInfo = MODE_DATA[meta.mode] || MODE_DATA.eme;
                 const modeLogoUrl = buildImageUrl(modeInfo.logo, true);
@@ -9691,17 +9687,32 @@
                        </div>
                    </div>
                    <div class="room-players" style="position: absolute; bottom: 0.5rem; right: 0.75rem; display: flex; gap: 0.5rem;">
-                       <button class="btn btn-success" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; border-radius: 12px; pointer-events: none;" ${playerCount >= 2 ? 'disabled' : ''}>
-                           参加
-                       </button>
+                       ${isPlaying
+                        ? `<button class="btn btn-primary" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; border-radius: 12px; pointer-events: none;">観戦</button>`
+                        : `<button class="btn btn-success" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; border-radius: 12px; pointer-events: none;">参加</button>`
+                       }
                        ${isAdmin ? '<button class="btn btn-danger btn-admin-delete" style="padding: 0.25rem 0.75rem; font-size: 0.8rem; border-radius: 12px; pointer-events: auto;" title="管理者: 削除">削除</button>' : ''}
                    </div>
                `;
 
                 // カード全体をタップ可能にする
-                card.addEventListener('click', (e) => {
-                    // 管理者用削除ボタンが押された場合は参加処理を行わない
+                card.addEventListener('click', async (e) => {
+                    // 管理者用削除ボタンが押された場合は参加・観戦処理を行わない
                     if (e.target.closest('.btn-admin-delete')) return;
+
+                    if (isPlaying) {
+                        if (hasPassword) {
+                            const inputPw = prompt('観戦するには部屋のパスワードを入力してください:');
+                            if (inputPw === null) return;
+                            const inputHash = await sha256(inputPw);
+                            if (inputHash !== meta.passwordHash) {
+                                alert('パスワードが違います');
+                                return;
+                            }
+                        }
+                        startOnlineMode(meta, roomId, true);
+                        return;
+                    }
 
                     // Googleログイン必須チェック（confirmを挟まず直接呼ぶことでポップアップブロックを回避）
                     if (!isUserLoggedIn()) {
@@ -10605,7 +10616,14 @@
             const user = auth.currentUser;
             const loginSection = document.getElementById('login-section');
             const logoutSection = document.getElementById('logout-section');
+            const avatarRow = document.querySelector('#user-settings-modal .usm-avatar-row');
+            const displayNameGroup = document.getElementById('display-name-group');
+            const saveActions = document.querySelector('#user-settings-modal .form-actions');
             const loggedIn = isUserLoggedIn();
+
+            if (avatarRow) avatarRow.style.display = loggedIn ? '' : 'none';
+            if (displayNameGroup) displayNameGroup.style.display = loggedIn ? '' : 'none';
+            if (saveActions) saveActions.style.display = loggedIn ? '' : 'none';
 
             if (loggedIn && user) {
                 if (loginSection) loginSection.style.display = 'none';
@@ -11070,6 +11088,7 @@
 
         // キャラクター選択
         function selectCharacter(charId) {
+            if (banpicState.isSpectator) return;
             // お気に入り設定モード（タップで選択/解除し色を切り替える）
             if (banpicState.isFavoriteSetup) {
                 const targetBrawler = BRAWLERS.find(b => b.id === charId);
@@ -11143,6 +11162,13 @@
         function updateConfirmButton() {
             const btn = document.getElementById('confirm-selection-btn');
             if (!btn) return;
+
+            if (banpicState.isSpectator) {
+                btn.disabled = false;
+                btn.textContent = '観戦を終了';
+                btn.onclick = exitBanpic;
+                return;
+            }
 
             const phase = banpicState.phase;
 
@@ -11319,6 +11345,7 @@
 
         // フェーズ表示を更新
         let lastPlayedPhaseIndex = -1;
+        let wasMyPickTurn = false;
         function updatePhaseDisplay() {
             const phaseText = document.getElementById('phase-text');
             const timerEl = document.getElementById('phase-timer');
@@ -11333,9 +11360,25 @@
             }
 
             const phaseSteps = document.querySelectorAll('.phase-step');
-            if (banpicState.phaseIndex !== lastPlayedPhaseIndex && isPlayerTurn()) {
-                SoundManager.play('yourTurn');
-                lastPlayedPhaseIndex = banpicState.phaseIndex;
+            const currentPhase = banpicState.phase || '';
+            if (banpicState.phaseIndex !== lastPlayedPhaseIndex) {
+                if (currentPhase === 'ban') {
+                    if (isPlayerTurn()) {
+                        SoundManager.play('yourTurn');
+                    }
+                    wasMyPickTurn = false;
+                    lastPlayedPhaseIndex = banpicState.phaseIndex;
+                } else if (currentPhase.startsWith('pic')) {
+                    const myTurnNow = isPlayerTurn();
+                    if (myTurnNow && !wasMyPickTurn) {
+                        SoundManager.play('yourTurn');
+                    }
+                    wasMyPickTurn = myTurnNow;
+                    lastPlayedPhaseIndex = banpicState.phaseIndex;
+                } else {
+                    wasMyPickTurn = false;
+                    lastPlayedPhaseIndex = currentPhase === 'done' ? banpicState.phaseIndex : -1;
+                }
             }
             phaseSteps.forEach((step, i) => {
                 step.classList.remove('active', 'completed', 'turn-my', 'turn-opponent');
@@ -11356,15 +11399,32 @@
 
             if (phaseText) {
                 const phase = banpicState.phase;
-                if (phase === 'ban') {
-                    phaseText.textContent = '使用禁止キャラクターを指定してください (BAN)';
+                const blueName = (document.getElementById('blue-player-name')?.textContent || '').trim() || '先攻';
+                const redName = (document.getElementById('red-player-name')?.textContent || '').trim() || '相手';
+                if (banpicState.isSpectator) {
+                    if (phase === 'ban') {
+                        phaseText.textContent = '観戦中: 両チームがBANを選択中...';
+                        phaseText.style.color = 'var(--text-color)';
+                    } else if (phase && phase.startsWith('pic')) {
+                        const picNum = parseInt(phase.replace('pic', ''));
+                        const isBlueTurn = [1, 4, 5].includes(picNum);
+                        const turnName = isBlueTurn ? blueName : (redName === '相手' ? '後攻' : redName);
+                        phaseText.textContent = `観戦中: ${turnName} が選択中...`;
+                        phaseText.style.color = 'var(--text-color)';
+                    } else if (phase === 'done') {
+                        phaseText.textContent = 'BANPIC完了！';
+                        phaseText.style.color = 'var(--secondary-color)';
+                    } else {
+                        phaseText.textContent = '観戦準備中...';
+                    }
+                } else if (phase === 'ban') {
+                    phaseText.textContent = '使用禁止キャラクターを指定してください';
                     phaseText.style.color = 'var(--text-color)';
                 } else if (phase && phase.startsWith('pic')) {
-                    const picNum = parseInt(phase.replace('pic', ''));
                     const isMyTurn = isPlayerTurn();
                     phaseText.textContent = isMyTurn
-                        ? `キャラクターを選択してください (PICK ${picNum})`
-                        : `相手がキャラクターを選択中... (PICK ${picNum})`;
+                        ? 'キャラクターを選択してください'
+                        : `${redName} が選択中...`;
                     phaseText.style.color = 'var(--text-color)';
                 } else if (phase === 'done') {
                     phaseText.textContent = 'BANPIC完了！';
@@ -11443,6 +11503,7 @@
         // PIC 1,4,5 = 先攻チームのターン
         // PIC 2,3,6 = 後攻チームのターン
         function isPlayerTurn() {
+            if (banpicState.isSpectator) return false;
             const phase = banpicState.phase;
             const isBlue = banpicState.isBlueTeam;
 
@@ -11539,13 +11600,24 @@
                 }
 
                 let text = '';
-                if (phase === 'ban') {
+                const blueName = (document.getElementById('blue-player-name')?.textContent || '').trim() || '先攻';
+                const redName = (document.getElementById('red-player-name')?.textContent || '').trim() || '相手';
+                if (banpicState.isSpectator) {
+                    if (phase === 'ban') {
+                        text = '両チームが禁止キャラを選択中...';
+                    } else if (phase.startsWith('pic')) {
+                        const picNum = parseInt(phase.replace('pic', ''));
+                        const isBlueTurn = [1, 4, 5].includes(picNum);
+                        const turnName = isBlueTurn ? blueName : (redName === '相手' ? '後攻' : redName);
+                        text = `${turnName} が選択中...`;
+                    }
+                } else if (phase === 'ban') {
                     text = '禁止キャラを選んでください！';
                 } else if (phase.startsWith('pic')) {
                     if (isPlayerTurn()) {
                         text = '使用キャラを選んでください！';
                     } else {
-                        text = '相手が選択中...';
+                        text = `${redName} が選択中...`;
                     }
                 }
                 overlay.textContent = text;
@@ -11576,6 +11648,7 @@
 
         // タイムアウト処理
         function handleTimeout() {
+            if (banpicState.isSpectator) return;
             const phase = banpicState.phase;
             const available = getAvailableCharacters();
 
@@ -11617,6 +11690,7 @@
 
         // 選択確定
         function confirmSelection() {
+            if (banpicState.isSpectator) return;
             const phase = banpicState.phase;
             const isBlue = banpicState.isBlueTeam;
             const roomId = banpicState.roomId;
@@ -11912,7 +11986,7 @@
 
         // BANPIC開始（テストモード）
 
-        function startOnlineMode(meta, roomId) {
+        function startOnlineMode(meta, roomId, isSpectator = false) {
             // 古いリスナーを解除（前回のルームの残骸防止）
             if (activeGameRef) {
                 off(activeGameRef);
@@ -11932,11 +12006,23 @@
                 resolvedIsBlue = Math.random() < 0.5;
             }
 
-            const amHost = (currentUserId === meta.hostId);
+            const amHost = isSpectator ? false : (currentUserId === meta.hostId);
             // クライアントから見た自チーム: ホストが先攻で resolvedIsBlue=true ならホストは青
-            const myIsBlue = amHost ? resolvedIsBlue : !resolvedIsBlue;
+            // 観戦時は先攻側を左（青）、後攻側を右（赤）として表示
+            const myIsBlue = isSpectator ? true : (amHost ? resolvedIsBlue : !resolvedIsBlue);
 
-            // 状態リセット（オンラインプレイ）
+            if (isSpectator) {
+                currentRoomId = null;
+            }
+
+            const confirmBtn = document.getElementById('confirm-selection-btn');
+            if (confirmBtn && !isSpectator) {
+                confirmBtn.onclick = null;
+                confirmBtn.removeEventListener('click', confirmSelection);
+                confirmBtn.addEventListener('click', confirmSelection);
+            }
+
+            // 状態リセット（オンラインプレイ / 観戦）
             const gameDuration = meta.timerDuration || 20;
             banpicState = {
                 isBlueTeam: myIsBlue,
@@ -11950,6 +12036,7 @@
                 map: meta.mapName || '静かな広場',
                 roomId: roomId,
                 amHost: amHost,
+                isSpectator: !!isSpectator,
                 confirmed: false,  // 確定済みフラグ（そのフェーズ内での二重確定防止）
                 banPhaseComplete: false
             };
@@ -11958,8 +12045,23 @@
             const gameRef = ref(database, `rooms/${roomId}/game`);
             activeGameRef = gameRef; // グローバルに保存（クリーンアップ用）
 
-            // 自分のアバターURLをroomメタに書き込む（相手が参照できるよう）
-            if (userAvatarUrl && currentUserId) {
+            if (isSpectator) {
+                if (currentRoomRef) {
+                    off(currentRoomRef);
+                    currentRoomRef = null;
+                }
+                const metaRef = ref(database, `rooms/${roomId}/meta`);
+                currentRoomRef = metaRef;
+                onValue(metaRef, (snap) => {
+                    if (!snap.exists() && banpicState.isSpectator) {
+                        alert('対戦が終了したか、ルームが閉じられました。');
+                        exitBanpic();
+                    }
+                });
+            }
+
+            // 自分のアバターURLをroomメタに書き込む（相手が参照できるよう・観戦者は除く）
+            if (!isSpectator && userAvatarUrl && currentUserId) {
                 const avatarField = amHost ? 'hostAvatar' : 'guestAvatar';
                 update(ref(database, `rooms/${roomId}/meta`), { [avatarField]: userAvatarUrl })
                     .catch(e => console.warn('avatar sync to room failed:', e));
@@ -11968,7 +12070,7 @@
             // アバター表示: roomメタ書き込み完了後にもう一度roomメタを読んで両者のアバターを設定
             get(ref(database, `rooms/${roomId}/meta`)).then(snap => {
                 const freshMeta = snap.val();
-                if (freshMeta) setPlayerAvatars(freshMeta, amHost, myIsBlue);
+                if (freshMeta) setPlayerAvatars(freshMeta, amHost, myIsBlue, isSpectator, resolvedIsBlue);
             }).catch(() => { });
             if (amHost) {
                 set(gameRef, {
@@ -12000,8 +12102,11 @@
                 // 1. BAN/PICK データの同期
                 // =====================================
                 if (dbPhase === 'ban') {
-                    // BANフェーズ中は相手のBANを両者確定まで隠す
-                    if (myIsBlue) {
+                    // BANフェーズ中は両者確定までBANを隠す
+                    if (isSpectator) {
+                        banpicState.blueBans = (blueConfirmed && redConfirmed) ? (gameData.blueBans || []) : [];
+                        banpicState.redBans = (blueConfirmed && redConfirmed) ? (gameData.redBans || []) : [];
+                    } else if (myIsBlue) {
                         banpicState.blueBans = gameData.blueBans || [];
                         banpicState.redBans = (blueConfirmed && redConfirmed) ? (gameData.redBans || []) : [];
                     } else {
@@ -12125,6 +12230,10 @@
             const banpicMapEl = document.getElementById('banpic-map');
             if (banpicModeEl) banpicModeEl.textContent = banpicState.mode.name;
             if (banpicMapEl) banpicMapEl.textContent = banpicState.map;
+            const phaseTextInit = document.getElementById('phase-text');
+            if (phaseTextInit) {
+                phaseTextInit.textContent = isSpectator ? '観戦中: 両チームがBANを選択中...' : '使用禁止キャラクターを指定してください';
+            }
 
             document.querySelectorAll('.ban-slot, .pick-slot').forEach(slot => {
                 slot.innerHTML = '';
@@ -12133,17 +12242,22 @@
             });
 
             // 名前表示: 各クライアントで自分が左（青側）、相手が右（赤側）に表示
+            // 観戦時は左（青側）＝先攻、右（赤側）＝後攻
             const blueNameEl = document.getElementById('blue-player-name');
             const redNameEl = document.getElementById('red-player-name');
-            const myName = amHost ? (meta.hostName || 'ホスト') : (meta.guestName || 'ゲスト');
-            const opponentName = amHost ? (meta.guestName || 'ゲスト') : (meta.hostName || 'ホスト');
+            const leftName = isSpectator
+                ? (resolvedIsBlue ? (meta.hostName || 'ホスト') : (meta.guestName || 'ゲスト'))
+                : (amHost ? (meta.hostName || 'ホスト') : (meta.guestName || 'ゲスト'));
+            const rightName = isSpectator
+                ? (resolvedIsBlue ? (meta.guestName || 'ゲスト') : (meta.hostName || 'ホスト'))
+                : (amHost ? (meta.guestName || 'ゲスト') : (meta.hostName || 'ホスト'));
 
             // 常に自分を左に表示
-            if (blueNameEl) blueNameEl.textContent = myName;
-            if (redNameEl) redNameEl.textContent = opponentName;
+            if (blueNameEl) blueNameEl.textContent = leftName;
+            if (redNameEl) redNameEl.textContent = rightName;
 
             // アバター表示を設定
-            setPlayerAvatars(meta, amHost, myIsBlue);
+            setPlayerAvatars(meta, amHost, myIsBlue, isSpectator, resolvedIsBlue);
 
             // マップバナーを正しく設定（ゲスト側でも反映）
             const modeKey = meta.mode || 'eme';
@@ -12612,6 +12726,10 @@
                     exitFavoriteSetup();
                     return;
                 }
+                if (banpicState.isSpectator) {
+                    exitBanpic();
+                    return;
+                }
                 stopPhaseTimer();
                 if (activeGameRef) {
                     off(activeGameRef);
@@ -12732,26 +12850,37 @@
             });
         }
 
-        // プレイヤーアバターを設定（オンラインモード用）
-        function setPlayerAvatars(meta, amHost, myIsBlue) {
+        // プレイヤーアバターを設定（オンラインモード / 観戦モード用）
+        function setPlayerAvatars(meta, amHost, myIsBlue, isSpectator = false, resolvedIsBlue = true) {
             const blueAvatarEl = document.getElementById('blue-player-avatar');
             const redAvatarEl = document.getElementById('red-player-avatar');
 
-            const myId = amHost ? meta.hostId : meta.guestId;
-            const opponentId = amHost ? meta.guestId : meta.hostId;
-            const myName = amHost ? meta.hostName : meta.guestName;
-            const opponentName = amHost ? meta.guestName : meta.hostName;
-            // roomメタに直接保存したアバターURL（Firebase users fetch不要）
-            const myAvatarInRoom = amHost ? meta.hostAvatar : meta.guestAvatar;
-            const opponentAvatarInRoom = amHost ? meta.guestAvatar : meta.hostAvatar;
+            let blueId, redId, blueName, redName, blueAvatarUrl, redAvatarUrl;
+            if (isSpectator) {
+                const blueIsHost = !!resolvedIsBlue;
+                blueId = blueIsHost ? meta.hostId : meta.guestId;
+                redId = blueIsHost ? meta.guestId : meta.hostId;
+                blueName = blueIsHost ? meta.hostName : meta.guestName;
+                redName = blueIsHost ? meta.guestName : meta.hostName;
+                blueAvatarUrl = blueIsHost ? meta.hostAvatar : meta.guestAvatar;
+                redAvatarUrl = blueIsHost ? meta.guestAvatar : meta.hostAvatar;
+            } else {
+                const myId = amHost ? meta.hostId : meta.guestId;
+                const opponentId = amHost ? meta.guestId : meta.hostId;
+                const myName = amHost ? meta.hostName : meta.guestName;
+                const opponentName = amHost ? meta.guestName : meta.hostName;
+                // roomメタに直接保存したアバターURL（Firebase users fetch不要）
+                const myAvatarInRoom = amHost ? meta.hostAvatar : meta.guestAvatar;
+                const opponentAvatarInRoom = amHost ? meta.guestAvatar : meta.hostAvatar;
 
-            // 常に自分を左（青側）に割り当て
-            const blueId = myId;
-            const redId = opponentId;
-            const blueName = myName;
-            const redName = opponentName;
-            const blueAvatarUrl = userAvatarUrl || myAvatarInRoom;
-            const redAvatarUrl = opponentAvatarInRoom;
+                // 常に自分を左（青側）に割り当て
+                blueId = myId;
+                redId = opponentId;
+                blueName = myName;
+                redName = opponentName;
+                blueAvatarUrl = userAvatarUrl || myAvatarInRoom;
+                redAvatarUrl = opponentAvatarInRoom;
+            }
 
             // 青側アバター
             if (blueAvatarEl) {
@@ -12874,6 +13003,9 @@
             stopPhaseTimer();
             clearBotActionTimer();
             banpicState.isTestMode = false;
+            banpicState.isSpectator = false;
+            const confirmBtn = document.getElementById('confirm-selection-btn');
+            if (confirmBtn) confirmBtn.onclick = null;
 
             // Firebaseリスナーを解除（次回のルームで二重発火を防止）
             if (activeGameRef) {
@@ -13136,20 +13268,6 @@
                     return origWarn(...args);
                 };
             } catch (e) { }
-
-            // 縦画面ロック画面からアカウント設定モーダルを開く
-            const portraitSettingsBtn = document.getElementById('portrait-settings-btn');
-            if (portraitSettingsBtn) {
-                portraitSettingsBtn.addEventListener('click', function () {
-                    const userInfoBtn = document.getElementById('user-info-btn');
-                    const usModal = document.getElementById('user-settings-modal');
-                    if (userInfoBtn) {
-                        userInfoBtn.click();
-                    } else if (usModal) {
-                        usModal.classList.add('active');
-                    }
-                });
-            }
 
             // 縦画面ロック画面の「全画面・横向きで開く」ボタン（対応端末向け）
             const landscapeBtn = document.getElementById('portrait-landscape-btn');
