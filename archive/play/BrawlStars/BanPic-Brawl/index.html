@@ -7546,21 +7546,117 @@
                 padding: 0.52rem;
                 font-size: 0.88rem;
             }
+
+            #user-settings-modal .usm-setup-row {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 0.45rem;
+                margin-bottom: 0.48rem;
+            }
+
+            #user-settings-modal .usm-setup-row .form-group {
+                margin-bottom: 0 !important;
+            }
+
+            #user-settings-modal .usm-setup-row .btn {
+                padding: 0.42rem 0.4rem;
+                font-size: 0.74rem;
+                white-space: nowrap;
+            }
         }
 
         @media (max-height: 500px) {
             #user-settings-modal .modal {
-                padding: 0.55rem 0.85rem;
+                width: min(94vw, 540px);
+                padding: 0.5rem 0.85rem;
+            }
+
+            #user-settings-modal .modal-header {
+                margin-bottom: 0.32rem;
+                padding-bottom: 0.24rem;
             }
 
             #user-settings-modal .modal-header h3 {
-                font-size: 0.96rem;
+                font-size: 0.94rem;
+            }
+
+            #user-settings-modal .usm-avatar-row {
+                margin-bottom: 0.32rem !important;
+                gap: 0.55rem;
             }
 
             #user-settings-modal .user-avatar-large {
-                width: 42px;
-                height: 42px;
-                font-size: 1.1rem;
+                width: 38px;
+                height: 38px;
+                font-size: 1rem;
+            }
+
+            #user-settings-modal #upload-avatar-btn {
+                padding: 0.32rem 0.65rem;
+                font-size: 0.74rem;
+            }
+
+            #user-settings-modal .form-group {
+                margin-bottom: 0.32rem;
+            }
+
+            #user-settings-modal .form-group label {
+                font-size: 0.7rem;
+                margin-bottom: 0.12rem;
+            }
+
+            #user-settings-modal .form-group input {
+                padding: 0.34rem 0.55rem;
+                font-size: 0.8rem;
+            }
+
+            #user-settings-modal .usm-setup-row {
+                margin-bottom: 0.32rem;
+                gap: 0.4rem;
+            }
+
+            #user-settings-modal .usm-setup-row .btn {
+                padding: 0.34rem 0.35rem;
+                font-size: 0.72rem;
+            }
+
+            #user-settings-modal #logout-section {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                gap: 0.5rem;
+                margin-bottom: 0.32rem;
+            }
+
+            #user-settings-modal #logout-section[style*="display: none"] {
+                display: none !important;
+            }
+
+            #user-settings-modal #logged-in-email {
+                margin-bottom: 0 !important;
+                font-size: 0.72rem;
+                text-align: left !important;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            #user-settings-modal #logout-btn {
+                width: auto !important;
+                padding: 0.32rem 0.65rem;
+                font-size: 0.74rem;
+                flex-shrink: 0;
+            }
+
+            #user-settings-modal .form-actions {
+                margin-top: 0.32rem !important;
+            }
+
+            #user-settings-modal #save-user-settings {
+                padding: 0.4rem;
+                font-size: 0.82rem;
             }
 
             #user-settings-modal .settings-guest-alert {
@@ -7681,10 +7777,28 @@
             overflow: hidden !important;
         }
 
-        #create-room-modal .modal-settings-row,
+        #create-room-modal .modal-settings-row {
+            display: grid !important;
+            grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+            gap: 0.5rem 0.65rem !important;
+            margin-bottom: 0 !important;
+            flex-shrink: 0 !important;
+        }
+
+        #create-room-modal .modal-settings-row .form-group:nth-child(1),
+        #create-room-modal .modal-settings-row .form-group:nth-child(2) {
+            grid-column: span 3;
+        }
+
+        #create-room-modal .modal-settings-row .form-group:nth-child(3),
+        #create-room-modal .modal-settings-row .form-group:nth-child(4),
+        #create-room-modal .modal-settings-row .form-group:nth-child(5) {
+            grid-column: span 2;
+        }
+
         #ai-match-modal .modal-settings-row {
             display: grid !important;
-            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
             gap: 0.6rem !important;
             margin-bottom: 0 !important;
             flex-shrink: 0 !important;
@@ -9019,30 +9133,32 @@
                 <label>表示名</label>
                 <input type="text" id="display-name-input" placeholder="名前を入力" maxlength="10">
             </div>
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label>お気に入りキャラクター</label>
-                <button type="button" class="btn btn-secondary" id="favorite-setup-btn"
-                    style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                        <path
-                            d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
-                            fill="#ff2e88" stroke="#000" stroke-width="1.5"></path>
-                        <circle cx="7.5" cy="7.5" r="1.7" fill="#fff" opacity="0.9"></circle>
-                    </svg>
-                    <span>お気に入りキャラを設定</span>
-                </button>
-            </div>
-            <div class="form-group" style="margin-bottom: 1rem;">
-                <label>グローバルBAN（事前BAN・最大2体）</label>
-                <button type="button" class="btn btn-secondary" id="global-ban-setup-btn"
-                    style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff4757" stroke-width="2.2"
-                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"></circle>
-                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
-                    </svg>
-                    <span>グローバルBANを設定</span>
-                </button>
+            <div class="usm-setup-row">
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>お気に入りキャラクター</label>
+                    <button type="button" class="btn btn-secondary" id="favorite-setup-btn"
+                        style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                            <path
+                                d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"
+                                fill="#ff2e88" stroke="#000" stroke-width="1.5"></path>
+                            <circle cx="7.5" cy="7.5" r="1.7" fill="#fff" opacity="0.9"></circle>
+                        </svg>
+                        <span>お気に入りキャラを設定</span>
+                    </button>
+                </div>
+                <div class="form-group" style="margin-bottom: 1rem;">
+                    <label>グローバルBAN（事前2体）</label>
+                    <button type="button" class="btn btn-secondary" id="global-ban-setup-btn"
+                        style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff4757" stroke-width="2.2"
+                            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+                        </svg>
+                        <span>グローバルBANを設定</span>
+                    </button>
+                </div>
             </div>
             <div id="login-section">
                 <div class="settings-guest-alert">
@@ -11183,35 +11299,37 @@
 
                 if (!user.isAnonymous) {
                     // Google等のログインユーザーの場合
-                    if (user.displayName) {
-                        currentUserName = user.displayName;
+                    // DB取得完了までGoogle側のデフォルト情報が一瞬表示されないよう、まずlocalStorageのみ先行反映
+                    const cachedName = localStorage.getItem('userName');
+                    const cachedAvatar = localStorage.getItem('userAvatar');
+                    if (cachedName) {
+                        currentUserName = cachedName;
                         currentUserNameEl.textContent = currentUserName;
                         const displayNameInput = document.getElementById('display-name-input');
                         if (displayNameInput) displayNameInput.value = currentUserName;
                     }
+                    if (cachedAvatar) {
+                        userAvatarUrl = cachedAvatar;
+                        setAvatarSafe(userAvatarEl, userAvatarUrl, currentUserName || 'avatar');
+                        setAvatarSafe(userAvatarLargeEl, userAvatarUrl, currentUserName || 'avatar');
+                    }
 
                     const googleProviderProfile = user.providerData && user.providerData.find(p => p.photoURL);
                     const resolvedPhotoUrl = user.photoURL || (googleProviderProfile && googleProviderProfile.photoURL) || null;
-                    if (resolvedPhotoUrl) {
-                        userAvatarUrl = resolvedPhotoUrl;
-                    } else if (user.providerData && user.providerData.some(p => p.providerId === 'google.com')) {
-                        userAvatarUrl = GOOGLE_ICON_URL;
-                    }
-                    setAvatarSafe(userAvatarEl, userAvatarUrl, currentUserName || 'avatar');
-                    setAvatarSafe(userAvatarLargeEl, userAvatarUrl, currentUserName || 'avatar');
+                    const fallbackName = user.displayName || 'ユーザー';
+                    const fallbackAvatar = resolvedPhotoUrl || ((user.providerData && user.providerData.some(p => p.providerId === 'google.com')) ? GOOGLE_ICON_URL : null);
 
-                    // DBに保存されているプロフィールがあるかチェック（Googleの最新アイコンが未反映なら更新）
+                    // DBに保存されているプロフィールを取得して反映（未登録時のみGoogle初期値を使用）
                     try {
                         get(ref(database, `users/${currentUserId}`)).then((snap) => {
                             const profile = snap.val();
                             if (profile) {
-                                if (profile.displayName) {
-                                    currentUserName = profile.displayName;
-                                    currentUserNameEl.textContent = currentUserName;
-                                    const displayNameInput = document.getElementById('display-name-input');
-                                    if (displayNameInput) displayNameInput.value = currentUserName;
-                                    localStorage.setItem('userName', currentUserName);
-                                }
+                                currentUserName = profile.displayName || fallbackName;
+                                currentUserNameEl.textContent = currentUserName;
+                                const displayNameInput = document.getElementById('display-name-input');
+                                if (displayNameInput) displayNameInput.value = currentUserName;
+                                localStorage.setItem('userName', currentUserName);
+
                                 if (Array.isArray(profile.favorites)) {
                                     favoriteBrawlerIds = [...new Set(profile.favorites.map(String))];
                                     try { localStorage.setItem('banpic_favorite_brawlers', JSON.stringify(favoriteBrawlerIds)); } catch (e) { }
@@ -11235,12 +11353,24 @@
                                     localStorage.setItem('userAvatar', userAvatarUrl);
                                     update(ref(database, `users/${currentUserId}`), { avatar: resolvedPhotoUrl }).catch(() => { });
                                 }
-                            } else if (resolvedPhotoUrl) {
-                                localStorage.setItem('userAvatar', resolvedPhotoUrl);
-                                update(ref(database, `users/${currentUserId}`), {
-                                    displayName: currentUserName,
-                                    avatar: resolvedPhotoUrl
-                                }).catch(() => { });
+                            } else {
+                                currentUserName = fallbackName;
+                                currentUserNameEl.textContent = currentUserName;
+                                const displayNameInput = document.getElementById('display-name-input');
+                                if (displayNameInput) displayNameInput.value = currentUserName;
+                                localStorage.setItem('userName', currentUserName);
+                                if (fallbackAvatar) {
+                                    userAvatarUrl = fallbackAvatar;
+                                    setAvatarSafe(userAvatarEl, userAvatarUrl, currentUserName || 'avatar');
+                                    setAvatarSafe(userAvatarLargeEl, userAvatarUrl, currentUserName || 'avatar');
+                                    localStorage.setItem('userAvatar', userAvatarUrl);
+                                }
+                                if (resolvedPhotoUrl) {
+                                    update(ref(database, `users/${currentUserId}`), {
+                                        displayName: currentUserName,
+                                        avatar: resolvedPhotoUrl
+                                    }).catch(() => { });
+                                }
                             }
                         }).catch((err) => {
                             console.warn('プロフィール取得エラー:', err);
