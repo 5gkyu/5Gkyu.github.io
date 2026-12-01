@@ -5902,6 +5902,7 @@
             align-items: center;
             gap: 0.4rem;
             flex-shrink: 0;
+            width: 100%;
             min-width: 0;
         }
 
@@ -5928,6 +5929,8 @@
         }
 
         #game-screen.bp-v2 .player-display-name {
+            flex: 1 1 auto;
+            min-width: 0;
             color: #fff;
             font-weight: 900;
             font-size: clamp(0.72rem, 1.3vw, 0.95rem);
@@ -7085,8 +7088,324 @@
             gap: 0.45rem;
         }
 
+        #game-screen.bp-v2.favorite-setup-mode .bp2-left {
+            overflow-y: auto !important;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            #game-screen.bp-v2.favorite-setup-mode #favorite-setup-panel {
+                padding: 0.45rem 0.55rem;
+                margin: 0.35rem;
+                gap: 0.35rem;
+            }
+
+            #game-screen.bp-v2.favorite-setup-mode .favorite-setup-title {
+                font-size: 0.84rem;
+            }
+
+            #game-screen.bp-v2.favorite-setup-mode .favorite-setup-desc {
+                display: none;
+            }
+
+            #game-screen.bp-v2.favorite-setup-mode .favorite-setup-count {
+                font-size: 0.76rem;
+                padding: 0.2rem 0.45rem;
+            }
+
+            #game-screen.bp-v2.global-ban-setup-mode .global-ban-slots {
+                grid-template-columns: repeat(2, minmax(0, 68px));
+                gap: 0.45rem;
+                margin: 0.1rem 0;
+            }
+
+            #game-screen.bp-v2.favorite-setup-mode .favorite-setup-actions {
+                flex-direction: row;
+                gap: 0.35rem;
+            }
+
+            #game-screen.bp-v2.favorite-setup-mode .favorite-setup-actions .btn {
+                flex: 1;
+                padding: 0.36rem 0.35rem;
+                font-size: 0.74rem;
+                white-space: nowrap;
+            }
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode #favorite-setup-panel {
+            border-color: rgba(255, 71, 87, 0.65);
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode .favorite-setup-title {
+            color: #ff6b81;
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode .favorite-setup-count {
+            background: rgba(255, 71, 87, 0.16);
+            border-color: rgba(255, 71, 87, 0.42);
+        }
+
+        .global-ban-slots {
+            display: none;
+            grid-template-columns: repeat(2, minmax(0, 108px));
+            justify-content: center;
+            gap: 0.75rem;
+            margin: 0.2rem 0;
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode .global-ban-slots {
+            display: grid;
+        }
+
+        .global-ban-slot {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            background: rgba(8, 12, 24, 0.75);
+            border: 2px dashed rgba(255, 255, 255, 0.24);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            overflow: hidden;
+            color: rgba(240, 244, 252, 0.48);
+            font-size: 0.72rem;
+            font-weight: 800;
+            transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+        }
+
+        .global-ban-slot.filled {
+            border: 2.5px solid #ff4757;
+            box-shadow: 0 0 0 1.5px #000, 0 6px 14px rgba(0, 0, 0, 0.45);
+            cursor: pointer;
+            background: #14192e;
+        }
+
+        .global-ban-slot.filled:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1.5px #000, 0 8px 18px rgba(255, 71, 87, 0.35);
+        }
+
+        .global-ban-slot.filled img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: saturate(0.88) brightness(0.92);
+        }
+
+        .global-ban-slot-name {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            padding: 4px 6px 3px;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.6) 75%, transparent 100%);
+            color: #fff;
+            font-size: 0.74rem;
+            font-weight: 800;
+            text-align: center;
+            text-shadow: 0 1px 2px #000;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .global-ban-slot-badge {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ff4757;
+            border: 1.5px solid #000;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 900;
+            line-height: 1;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+        }
+
+        /* 対戦画面 左パネル内：自分・相手それぞれのグローバルBAN 2スロット */
+        .bp2-player-gbans {
+            display: none;
+            align-items: center;
+            gap: 4px;
+            margin-left: auto;
+            flex-shrink: 0;
+        }
+
+        #game-screen.bp-v2.has-global-ban:not(.favorite-setup-mode) .bp2-player-gbans {
+            display: flex;
+        }
+
+        #game-screen.bp-v2 .bp2-team-blue .bp2-player-gbans {
+            margin-right: calc(var(--bp2-slant) * 0.28 + 10px);
+        }
+
+        @media (orientation: landscape) and (max-height: 500px) {
+            #game-screen.bp-v2 .bp2-team-blue .bp2-player-gbans {
+                margin-right: calc(var(--bp2-slant) * 0.35 + 10px);
+                gap: 3px;
+            }
+
+            #game-screen.bp-v2 .bp2-gban-tag {
+                font-size: 0.48rem;
+                padding: 1px 3px;
+            }
+
+            #game-screen.bp-v2 .bp2-gban-slot {
+                width: 20px;
+                height: 20px;
+            }
+        }
+
+        .bp2-gban-tag {
+            font-size: 0.56rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+            color: #ff8a96;
+            background: rgba(255, 71, 87, 0.18);
+            border: 1px solid rgba(255, 71, 87, 0.5);
+            border-radius: 4px;
+            padding: 1px 4px;
+            line-height: 1.2;
+        }
+
+        .bp2-gban-slot {
+            width: clamp(22px, 3.8vh, 30px);
+            height: clamp(22px, 3.8vh, 30px);
+            border-radius: 5px;
+            border: 1.5px solid #ff4757;
+            background: rgba(12, 16, 28, 0.85);
+            box-shadow: 0 0 0 1px #000;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .bp2-gban-slot.empty {
+            border-style: dashed;
+            border-color: rgba(255, 138, 150, 0.4);
+            box-shadow: none;
+        }
+
+        .bp2-gban-slot img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: grayscale(35%) brightness(0.85);
+        }
+
+        /* モーダル内 セグメントトグル & ON/OFF スイッチ */
+        .modal-seg-group {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            overflow: hidden;
+            background: rgba(0, 0, 0, 0.35);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 9px;
+            padding: 3px;
+            gap: 2px;
+            min-height: 36px;
+        }
+
+        .modal-seg-btn {
+            flex: 1 1 0;
+            min-width: 0;
+            padding: 0.36rem 0.25rem;
+            border: none;
+            border-radius: 6px;
+            background: transparent;
+            color: rgba(255, 255, 255, 0.68);
+            font-size: 0.73rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            text-align: center;
+        }
+
+        .modal-seg-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .modal-seg-btn.active {
+            background: linear-gradient(135deg, #4a90d9, #2b70b8);
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(74, 144, 217, 0.35);
+        }
+
+        .modal-switch-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            width: 100%;
+            min-height: 36px;
+            padding: 0.35rem 0.6rem;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            background: rgba(0, 0, 0, 0.35);
+            color: rgba(255, 255, 255, 0.75);
+            font-size: 0.78rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+        }
+
+        .modal-switch-btn .switch-track {
+            position: relative;
+            width: 34px;
+            height: 18px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            transition: background 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .modal-switch-btn .switch-thumb {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+            transition: transform 0.18s ease;
+        }
+
+        .modal-switch-btn.is-on {
+            background: rgba(255, 71, 87, 0.18);
+            border-color: rgba(255, 71, 87, 0.65);
+            color: #ff8a96;
+        }
+
+        .modal-switch-btn.is-on .switch-track {
+            background: #ff4757;
+        }
+
+        .modal-switch-btn.is-on .switch-thumb {
+            transform: translateX(16px);
+        }
+
         /* お気に入り設定モード中: デフォルトは色味なしの明るいグレー、指定後は元の色に戻る */
-        #game-screen.bp-v2.favorite-setup-mode .character-card:not(.fav-selected) {
+        #game-screen.bp-v2.favorite-setup-mode .character-card:not(.fav-selected):not(.global-ban-selected) {
             filter: grayscale(100%) brightness(1.12) contrast(0.84) !important;
             opacity: 1 !important;
         }
@@ -7096,6 +7415,31 @@
             opacity: 1 !important;
             border-color: #ff2e88 !important;
             box-shadow: 0 0 0 1px #ff2e88, 0 4px 12px rgba(255, 46, 136, 0.35) !important;
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode .character-card.global-ban-selected {
+            filter: none !important;
+            opacity: 1 !important;
+            border-color: #ff4757 !important;
+            box-shadow: 0 0 0 1px #ff4757, 0 4px 12px rgba(255, 71, 87, 0.4) !important;
+        }
+
+        #game-screen.bp-v2.global-ban-setup-mode .character-card.global-ban-selected::after {
+            content: 'G-BAN';
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            background: #ff4757;
+            color: #fff;
+            font-size: 0.52rem;
+            font-weight: 900;
+            padding: 1px 4px;
+            border-radius: 5px;
+            border: 1px solid #000;
+            white-space: nowrap;
+            line-height: 1.15;
+            z-index: 4;
+            pointer-events: none;
         }
 
         #game-screen.bp-v2 .bp2-confirm {
@@ -7340,7 +7684,7 @@
         #create-room-modal .modal-settings-row,
         #ai-match-modal .modal-settings-row {
             display: grid !important;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) !important;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)) !important;
             gap: 0.6rem !important;
             margin-bottom: 0 !important;
             flex-shrink: 0 !important;
@@ -7349,6 +7693,7 @@
         #create-room-modal .modal-settings-row .form-group,
         #ai-match-modal .modal-settings-row .form-group {
             margin-bottom: 0 !important;
+            min-width: 0 !important;
         }
 
         #create-room-modal .modal-body,
@@ -7426,14 +7771,46 @@
             }
 
             #create-room-modal .modal-settings-row {
-                grid-template-columns: 1.35fr 1.2fr 0.75fr 0.95fr !important;
-                gap: 0.45rem !important;
+                grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+                gap: 0.3rem 0.45rem !important;
+            }
+
+            #create-room-modal .modal-settings-row .form-group:nth-child(1),
+            #create-room-modal .modal-settings-row .form-group:nth-child(2) {
+                grid-column: span 3;
+            }
+
+            #create-room-modal .modal-settings-row .form-group:nth-child(3),
+            #create-room-modal .modal-settings-row .form-group:nth-child(4),
+            #create-room-modal .modal-settings-row .form-group:nth-child(5) {
+                grid-column: span 2;
             }
 
             #ai-match-modal .modal-settings-row {
-                grid-template-columns: 1fr 1fr !important;
-                max-width: 380px !important;
+                grid-template-columns: 1.2fr 1fr 0.9fr !important;
+                max-width: none !important;
+                gap: 0.45rem !important;
                 margin-bottom: 0.25rem !important;
+            }
+
+            #create-room-modal .modal-seg-group,
+            #ai-match-modal .modal-seg-group,
+            #create-room-modal .modal-switch-btn,
+            #ai-match-modal .modal-switch-btn {
+                min-height: 29px !important;
+                padding: 2px !important;
+            }
+
+            #create-room-modal .modal-switch-btn,
+            #ai-match-modal .modal-switch-btn {
+                padding: 0.2rem 0.45rem !important;
+                font-size: 0.7rem !important;
+            }
+
+            #create-room-modal .modal-seg-btn,
+            #ai-match-modal .modal-seg-btn {
+                padding: 0.22rem 0.15rem !important;
+                font-size: 0.68rem !important;
             }
 
             #create-room-modal .modal-settings-row label,
@@ -8069,7 +8446,7 @@
 
                 <div class="lobby-top-center">
                     <h1 class="lobby-app-title">BSDraft</h1>
-                    <span class="lobby-app-tag">BRAWL STARS BAN/PICK SIMULATOR <span id="app-version-label" style="opacity: 0.85; margin-left: 6px; font-weight: 700;">v1.2.0 (2026.12.02)</span></span>
+                    <span class="lobby-app-tag">BRAWL STARS BAN/PICK SIMULATOR <span id="app-version-label" style="opacity: 0.85; margin-left: 6px; font-weight: 700;">v1.3.0 (2026.12.02)</span></span>
                 </div>
 
                 <div class="lobby-top-right">
@@ -8290,6 +8667,7 @@
                         <div class="bp2-player">
                             <div class="player-display-avatar" id="blue-player-avatar"></div>
                             <div class="player-display-name" id="blue-player-name">プレイヤー1</div>
+                            <div class="bp2-player-gbans" id="blue-global-bans"></div>
                         </div>
                         <div class="bp2-team-body">
                             <div class="bp2-picks-col" id="pick-slots-blue">
@@ -8313,6 +8691,7 @@
                         <div class="bp2-player">
                             <div class="player-display-avatar" id="red-player-avatar"></div>
                             <div class="player-display-name" id="red-player-name">プレイヤー2</div>
+                            <div class="bp2-player-gbans" id="red-global-bans"></div>
                         </div>
                         <div class="bp2-red-body">
                             <div class="bp2-red-picks" id="pick-slots-red">
@@ -8335,6 +8714,7 @@
                             タップして選択すると色が付き、対戦時のキャラ一覧で左上から優先表示されます（お気に入り内は現在の並び順に準拠）。
                         </p>
                         <div class="favorite-setup-count" id="favorite-count-label">選択中: 0体</div>
+                        <div class="global-ban-slots" id="global-ban-slots"></div>
                         <div class="favorite-setup-actions">
                             <button type="button" class="btn btn-primary" id="favorite-save-btn">保存して戻る</button>
                             <button type="button" class="btn btn-secondary" id="favorite-clear-btn">すべて解除</button>
@@ -8450,20 +8830,30 @@
                             autocomplete="current-password">
                     </div>
                     <div class="form-group">
-                        <label for="room-timer-select">制限時間</label>
-                        <select id="room-timer-select" required>
-                            <option value="20" selected>20秒</option>
-                            <option value="30">30秒</option>
-                            <option value="40">40秒</option>
-                        </select>
+                        <label>制限時間</label>
+                        <input type="hidden" id="room-timer-select" value="20">
+                        <div class="modal-seg-group" data-target="room-timer-select" role="group" aria-label="制限時間">
+                            <button type="button" class="modal-seg-btn active" data-value="20">20秒</button>
+                            <button type="button" class="modal-seg-btn" data-value="30">30秒</button>
+                            <button type="button" class="modal-seg-btn" data-value="40">40秒</button>
+                        </div>
                     </div>
                     <div class="form-group">
-                        <label for="room-first-move-select">先攻 / 後攻</label>
-                        <select id="room-first-move-select" required>
-                            <option value="random" selected>ランダム</option>
-                            <option value="host">ホスト先攻</option>
-                            <option value="guest">ゲスト先攻</option>
-                        </select>
+                        <label>先攻 / 後攻</label>
+                        <input type="hidden" id="room-first-move-select" value="random">
+                        <div class="modal-seg-group" data-target="room-first-move-select" role="group" aria-label="先攻 / 後攻">
+                            <button type="button" class="modal-seg-btn active" data-value="random">ランダム</button>
+                            <button type="button" class="modal-seg-btn" data-value="host">ホスト</button>
+                            <button type="button" class="modal-seg-btn" data-value="guest">ゲスト</button>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>グローバルBAN</label>
+                        <input type="hidden" id="room-global-ban-select" value="off">
+                        <button type="button" class="modal-switch-btn" data-target="room-global-ban-select" aria-pressed="false">
+                            <span class="switch-label">無効</span>
+                            <span class="switch-track"><span class="switch-thumb"></span></span>
+                        </button>
                     </div>
                 </div>
                 <div class="modal-body">
@@ -8642,6 +9032,18 @@
                     <span>お気に入りキャラを設定</span>
                 </button>
             </div>
+            <div class="form-group" style="margin-bottom: 1rem;">
+                <label>グローバルBAN（事前BAN・最大2体）</label>
+                <button type="button" class="btn btn-secondary" id="global-ban-setup-btn"
+                    style="width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#ff4757" stroke-width="2.2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+                    </svg>
+                    <span>グローバルBANを設定</span>
+                </button>
+            </div>
             <div id="login-section">
                 <div class="settings-guest-alert">
                     <p style="font-weight: 700; color: #fff; margin-bottom: 0.3rem;">対戦にはGoogleログインが必須です</p>
@@ -8677,20 +9079,30 @@
             </div>
             <div class="modal-settings-row" style="margin-bottom: 0.6rem;">
                 <div class="form-group">
-                    <label for="ai-turn-select">先攻 / 後攻</label>
-                    <select id="ai-turn-select">
-                        <option value="random">ランダム</option>
-                        <option value="first">先攻（自分からピック）</option>
-                        <option value="second">後攻（CPUからピック）</option>
-                    </select>
+                    <label>先攻 / 後攻</label>
+                    <input type="hidden" id="ai-turn-select" value="random">
+                    <div class="modal-seg-group" data-target="ai-turn-select" role="group" aria-label="先攻 / 後攻">
+                        <button type="button" class="modal-seg-btn active" data-value="random">ランダム</button>
+                        <button type="button" class="modal-seg-btn" data-value="first">先攻</button>
+                        <button type="button" class="modal-seg-btn" data-value="second">後攻</button>
+                    </div>
                 </div>
                 <div class="form-group">
-                    <label for="ai-timer-select">制限時間</label>
-                    <select id="ai-timer-select">
-                        <option value="20" selected>20秒</option>
-                        <option value="30">30秒</option>
-                        <option value="40">40秒</option>
-                    </select>
+                    <label>制限時間</label>
+                    <input type="hidden" id="ai-timer-select" value="20">
+                    <div class="modal-seg-group" data-target="ai-timer-select" role="group" aria-label="制限時間">
+                        <button type="button" class="modal-seg-btn active" data-value="20">20秒</button>
+                        <button type="button" class="modal-seg-btn" data-value="30">30秒</button>
+                        <button type="button" class="modal-seg-btn" data-value="40">40秒</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>グローバルBAN</label>
+                    <input type="hidden" id="ai-global-ban-select" value="off">
+                    <button type="button" class="modal-switch-btn" data-target="ai-global-ban-select" aria-pressed="false">
+                        <span class="switch-label">無効</span>
+                        <span class="switch-track"><span class="switch-thumb"></span></span>
+                    </button>
                 </div>
             </div>
             <div class="modal-body">
@@ -9673,6 +10085,7 @@
                        <div style="min-width: 0; flex: 1; margin-left: 0.25rem;">
                            <div class="room-name">
                                ${hasPassword ? '<span class="lock-icon">[P]</span>' : ''}
+                               ${meta.globalBanEnabled ? '<span class="lock-icon" style="color:#ff6b81; border-color:rgba(255,107,129,0.45);">[G-BAN]</span>' : ''}
                                ${!hasCustomRoomName ? `<img class="room-mode-icon" src="${modeLogoUrl}" alt="${escapeHtml(modeInfo.label)}">` : ''}
                                <span class="name-text" title="${escapeHtml(meta.roomName)}">${escapeHtml(meta.roomName)}</span>
                            </div>
@@ -9827,7 +10240,13 @@
             const modeKey = document.getElementById('room-mode-select').value;
             const mapId = document.getElementById('room-map-select').value;
             const firstMove = document.getElementById('room-first-move-select').value;
+            const globalBanEnabled = (document.getElementById('room-global-ban-select')?.value === 'on');
             const timerDuration = parseInt(document.getElementById('room-timer-select').value, 10) || 20;
+
+            if (globalBanEnabled && globalBanBrawlerIds.length < 2) {
+                alert('グローバルBANを有効にするには、ユーザー設定から事前に2体選択してください。');
+                return;
+            }
 
             // マップデータを安全に取得（IMAGE_DATAがまだ読込中の可能性を考慮）
             let mapData = null;
@@ -9874,7 +10293,9 @@
                         mapName: mapName,
                         mapImage: mapImage,
                         firstMove: firstMove,
-                        timerDuration: timerDuration
+                        timerDuration: timerDuration,
+                        globalBanEnabled: globalBanEnabled,
+                        hostGlobalBans: globalBanEnabled ? [...globalBanBrawlerIds].slice(0, 2) : []
                     }
                 });
 
@@ -10092,11 +10513,18 @@
                     return;
                 }
 
+                // グローバルBAN有効部屋は事前2体設定を必須にする
+                if (room.meta.globalBanEnabled && globalBanBrawlerIds.length < 2) {
+                    alert('このルームはグローバルBANが有効です。参加するにはユーザー設定から事前に2体選択してください。');
+                    return;
+                }
+
                 // ゲストとして参加
                 await update(child(roomRef, 'meta'), {
                     guestId: currentUserId,
                     guestName: guestName,
-                    guestAvatar: userAvatarUrl || null
+                    guestAvatar: userAvatarUrl || null,
+                    guestGlobalBans: room.meta.globalBanEnabled ? [...globalBanBrawlerIds].slice(0, 2) : []
                 });
 
                 // 参加したのでルーム自動削除タイマーをクリア（安全側）
@@ -10431,26 +10859,56 @@
             document.getElementById('avatar-upload').click();
         });
 
+        // 画像をアイコンサイズ（最大128x128）にリサイズ・圧縮して70KB制限内に収める
+        function compressAvatarDataUrl(dataUrl, maxSize = 128) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+                        const w = Math.max(1, Math.round(img.width * scale));
+                        const h = Math.max(1, Math.round(img.height * scale));
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        let out = canvas.toDataURL('image/webp', 0.82);
+                        if (!out || out.length > 65000) {
+                            out = canvas.toDataURL('image/jpeg', 0.78);
+                        }
+                        if (out.length > 65000) {
+                            out = canvas.toDataURL('image/jpeg', 0.55);
+                        }
+                        resolve(out);
+                    } catch (e) {
+                        resolve(dataUrl);
+                    }
+                };
+                img.onerror = () => resolve(dataUrl);
+                img.src = dataUrl;
+            });
+        }
+
         document.getElementById('avatar-upload').addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) {
                 const reader = new FileReader();
-                reader.onload = (event) => {
-                    userAvatarUrl = event.target.result;
-                    setAvatarSafe(userAvatarEl, userAvatarUrl, 'avatar');
-                    setAvatarSafe(userAvatarLargeEl, userAvatarUrl, 'avatar');
+                reader.onload = async (event) => {
+                    const compressed = await compressAvatarDataUrl(event.target.result, 128);
+                    userAvatarUrl = compressed;
+                    setAvatarSafe(userAvatarEl, userAvatarUrl, currentUserName || 'avatar');
+                    setAvatarSafe(userAvatarLargeEl, userAvatarUrl, currentUserName || 'avatar');
                     // LocalStorageに保存
-                    localStorage.setItem('userAvatar', userAvatarUrl);
-                    // Firebase Realtime Database にも保存（Storageは使わないため、base64データをDBに置く）
+                    try { localStorage.setItem('userAvatar', userAvatarUrl); } catch (err) { }
+                    // Firebase Realtime Database にも保存（70,000文字ルール以内）
                     if (currentUserId) {
-                        try {
-                            update(ref(database, `users/${currentUserId}`), {
-                                avatar: userAvatarUrl,
-                                displayName: currentUserName || null
-                            });
-                        } catch (err) {
-                            console.warn('DBへアバター保存失敗:', err);
+                        const payload = { avatar: userAvatarUrl };
+                        if (currentUserName && currentUserName !== 'ゲスト') {
+                            payload.displayName = currentUserName;
                         }
+                        update(ref(database, `users/${currentUserId}`), payload)
+                            .catch(err => console.warn('DBへアバター保存失敗:', err));
                     }
                 };
                 reader.readAsDataURL(file);
@@ -10657,20 +11115,21 @@
         }
 
         // 設定保存
-        document.getElementById('save-user-settings').addEventListener('click', () => {
+        document.getElementById('save-user-settings').addEventListener('click', async () => {
             const newName = document.getElementById('display-name-input').value.trim();
             if (newName) {
                 currentUserName = newName;
                 currentUserNameEl.textContent = newName;
                 // ログインしている場合のみ永続化
                 if (isUserLoggedIn()) {
-                    localStorage.setItem('userName', newName);
+                    try { localStorage.setItem('userName', newName); } catch (e) { }
                     if (currentUserId) {
                         try {
-                            update(ref(database, `users/${currentUserId}`), {
-                                displayName: newName,
-                                avatar: userAvatarUrl || null
-                            });
+                            const payload = { displayName: newName };
+                            if (userAvatarUrl && userAvatarUrl.length <= 70000) {
+                                payload.avatar = userAvatarUrl;
+                            }
+                            await update(ref(database, `users/${currentUserId}`), payload);
                         } catch (err) {
                             console.warn('DBへユーザー名保存失敗:', err);
                         }
@@ -10756,9 +11215,13 @@
                                 if (Array.isArray(profile.favorites)) {
                                     favoriteBrawlerIds = [...new Set(profile.favorites.map(String))];
                                     try { localStorage.setItem('banpic_favorite_brawlers', JSON.stringify(favoriteBrawlerIds)); } catch (e) { }
-                                    if (BRAWLERS && BRAWLERS.length > 0 && !banpicState.isFavoriteSetup) {
+                                    if (BRAWLERS && BRAWLERS.length > 0 && !banpicState.isFavoriteSetup && !banpicState.isGlobalBanSetup) {
                                         renderCharacterGrid(true);
                                     }
+                                }
+                                if (Array.isArray(profile.globalBans)) {
+                                    globalBanBrawlerIds = [...new Set(profile.globalBans.map(String))].slice(0, 2);
+                                    try { localStorage.setItem('banpic_global_ban_brawlers', JSON.stringify(globalBanBrawlerIds)); } catch (e) { }
                                 }
                                 if (profile.avatar && (profile.avatar !== GOOGLE_ICON_URL || !resolvedPhotoUrl)) {
                                     userAvatarUrl = profile.avatar;
@@ -10963,6 +11426,28 @@
             }
         }
 
+        // グローバルBANキャラクター管理（最大2体）
+        let globalBanBrawlerIds = [];
+        try {
+            const savedGlobalBans = JSON.parse(localStorage.getItem('banpic_global_ban_brawlers') || '[]');
+            if (Array.isArray(savedGlobalBans)) {
+                globalBanBrawlerIds = [...new Set(savedGlobalBans.map(String))].slice(0, 2);
+            }
+        } catch (e) { }
+
+        function saveGlobalBanBrawlers() {
+            const unique = [...new Set(globalBanBrawlerIds.map(String))].slice(0, 2);
+            globalBanBrawlerIds = unique;
+            try {
+                localStorage.setItem('banpic_global_ban_brawlers', JSON.stringify(unique));
+            } catch (e) { }
+            if (currentUserId && database) {
+                update(ref(database, `users/${currentUserId}`), {
+                    globalBans: unique
+                }).catch(e => console.warn('グローバルBAN保存エラー:', e));
+            }
+        }
+
         // キャラクターソート関数（お気に入り優先 → 各グループ内は選択中の並び順に準拠）
         function sortBrawlers(brawlers, sortType = 'rarity') {
             const favSet = new Set(favoriteBrawlerIds);
@@ -10980,7 +11465,7 @@
                 }
             };
             return [...brawlers].sort((a, b) => {
-                if (preferFavorites && !(banpicState && banpicState.isFavoriteSetup)) {
+                if (preferFavorites && !(banpicState && (banpicState.isFavoriteSetup || banpicState.isGlobalBanSetup))) {
                     const aFav = favSet.has(String(a.id)) ? 0 : 1;
                     const bFav = favSet.has(String(b.id)) ? 0 : 1;
                     if (aFav !== bFav) return aFav - bFav;
@@ -11068,7 +11553,10 @@
             // クラスと見た目の更新のみ（DOM再構築なし・画像リロードなし）
             const normQuery = normalizeSearchText(currentBrawlerSearch);
             const favSet = new Set(favoriteBrawlerIds);
+            const globalBanSet = new Set(globalBanBrawlerIds);
             const isFavMode = !!banpicState.isFavoriteSetup;
+            const isGlobalBanMode = !!banpicState.isGlobalBanSetup;
+            const isSetupMode = isFavMode || isGlobalBanMode;
             for (const brawler of sortedBrawlers) {
                 const card = grid.querySelector(`[data-id="${brawler.id}"]`);
                 if (!card) continue;
@@ -11078,15 +11566,18 @@
                 card.classList.toggle('is-search-hidden', !isMatch);
 
                 const isFav = favSet.has(String(brawler.id));
-                const isBanned = banpicState.allBannedIds.includes(brawler.id) || !!brawler.unreleased;
-                const isPicked = !isFavMode && [...banpicState.bluePicks, ...banpicState.redPicks].includes(brawler.id);
-                const isSelected = !isFavMode && banpicState.selectedCharacters.includes(brawler.id);
+                const isGlobalBanSelected = globalBanSet.has(String(brawler.id));
+                const isBanned = !isSetupMode && (banpicState.allBannedIds.includes(brawler.id) || !!brawler.unreleased)
+                    || (isSetupMode && !!brawler.unreleased);
+                const isPicked = !isSetupMode && [...banpicState.bluePicks, ...banpicState.redPicks].includes(brawler.id);
+                const isSelected = !isSetupMode && banpicState.selectedCharacters.includes(brawler.id);
 
                 card.classList.toggle('banned', isBanned);
                 card.classList.toggle('picked', isPicked);
                 card.classList.toggle('selected', isSelected);
-                card.classList.toggle('is-favorite', !isFavMode && isFav);
+                card.classList.toggle('is-favorite', !isSetupMode && isFav);
                 card.classList.toggle('fav-selected', isFavMode && isFav);
+                card.classList.toggle('global-ban-selected', isGlobalBanMode && isGlobalBanSelected);
                 card.style.cursor = (isBanned || isPicked) ? 'not-allowed' : 'pointer';
 
                 const banOverlay = card.querySelector('.ban-overlay');
@@ -11097,6 +11588,25 @@
         // キャラクター選択
         function selectCharacter(charId) {
             if (banpicState.isSpectator) return;
+            // グローバルBAN設定モード（最大2体まで選択/解除）
+            if (banpicState.isGlobalBanSetup) {
+                const targetBrawler = BRAWLERS.find(b => b.id === charId);
+                if (targetBrawler && targetBrawler.unreleased) return;
+                const idStr = String(charId);
+                const idx = globalBanBrawlerIds.indexOf(idStr);
+                if (idx >= 0) {
+                    globalBanBrawlerIds.splice(idx, 1);
+                } else {
+                    if (globalBanBrawlerIds.length >= 2) {
+                        globalBanBrawlerIds.shift();
+                    }
+                    globalBanBrawlerIds.push(idStr);
+                }
+                saveGlobalBanBrawlers();
+                renderCharacterGrid(false);
+                updateGlobalBanCountLabel();
+                return;
+            }
             // お気に入り設定モード（タップで選択/解除し色を切り替える）
             if (banpicState.isFavoriteSetup) {
                 const targetBrawler = BRAWLERS.find(b => b.id === charId);
@@ -11272,6 +11782,35 @@
                     rightSlots[i].classList.remove('empty');
                 }
             });
+
+            // 自分・相手それぞれのグローバルBAN 2スロット表示
+            const gameScreenEl = document.getElementById('game-screen');
+            const gbanEnabled = !!banpicState.globalBanEnabled;
+            if (gameScreenEl) {
+                gameScreenEl.classList.toggle('has-global-ban', gbanEnabled);
+            }
+            const renderTeamGlobalBans = (elId, ids) => {
+                const el = document.getElementById(elId);
+                if (!el) return;
+                if (!gbanEnabled) {
+                    el.innerHTML = '';
+                    return;
+                }
+                const list = Array.isArray(ids) ? ids.slice(0, 2) : [];
+                let html = '<span class="bp2-gban-tag">G-BAN</span>';
+                for (let i = 0; i < 2; i++) {
+                    const gid = list[i];
+                    const brawler = gid !== undefined ? BRAWLERS.find(b => String(b.id) === String(gid)) : null;
+                    if (brawler) {
+                        html += `<div class="bp2-gban-slot" title="グローバルBAN: ${escapeHtml(brawler.name)}"><img src="${buildImageUrl(brawler.image, true)}" alt="${escapeHtml(brawler.name)}"></div>`;
+                    } else {
+                        html += '<div class="bp2-gban-slot empty" title="未設定"></div>';
+                    }
+                }
+                el.innerHTML = html;
+            };
+            renderTeamGlobalBans('blue-global-bans', banpicState.leftGlobalBans);
+            renderTeamGlobalBans('red-global-bans', banpicState.rightGlobalBans);
 
             // PICKスロット表示
             const bluePickSlots = document.querySelectorAll('#pick-slots-blue .pick-slot');
@@ -11817,12 +12356,14 @@
                 }
                 banpicState.selectedCharacters = [];
 
-                // Bot/AI（相手チーム）も3体BANする
+                // Bot/AI（相手チーム）も3体BANする（グローバルBAN済みキャラは除外）
+                const globalBanList = Array.isArray(banpicState.globalBans) ? banpicState.globalBans : [];
                 let botBans = [];
-                if (banpicState.isAiMode && Array.isArray(banpicState.aiPrecomputedBans) && banpicState.aiPrecomputedBans.length >= 3) {
-                    botBans = banpicState.aiPrecomputedBans.slice(0, 3);
-                } else {
-                    const botBanPool = [...BRAWLERS];
+                if (banpicState.isAiMode && Array.isArray(banpicState.aiPrecomputedBans)) {
+                    botBans = banpicState.aiPrecomputedBans.filter(id => !globalBanList.includes(id)).slice(0, 3);
+                }
+                if (botBans.length < 3) {
+                    const botBanPool = BRAWLERS.filter(b => !b.unreleased && !globalBanList.includes(b.id) && !botBans.includes(b.id));
                     while (botBans.length < 3 && botBanPool.length > 0) {
                         const idx = Math.floor(Math.random() * botBanPool.length);
                         botBans.push(botBanPool.splice(idx, 1)[0].id);
@@ -11834,7 +12375,7 @@
                     banpicState.blueBans = botBans;
                 }
 
-                const allBans = new Set([...banpicState.blueBans, ...banpicState.redBans]);
+                const allBans = new Set([...banpicState.blueBans, ...banpicState.redBans, ...globalBanList]);
                 banpicState.allBannedIds = [...allBans];
 
                 SoundManager.play('picConfirm');
@@ -12032,6 +12573,21 @@
 
             // 状態リセット（オンラインプレイ / 観戦）
             const gameDuration = meta.timerDuration || 20;
+            const normalizeGlobalBanIds = (ids) => (Array.isArray(ids) ? ids : []).map(gid => {
+                const found = BRAWLERS.find(b => String(b.id) === String(gid));
+                return found ? found.id : gid;
+            });
+            const initialGlobalBans = meta.globalBanEnabled
+                ? [...new Set(normalizeGlobalBanIds([...(meta.hostGlobalBans || []), ...(meta.guestGlobalBans || [])]))]
+                : [];
+            const hostG = meta.globalBanEnabled ? normalizeGlobalBanIds(meta.hostGlobalBans || []).slice(0, 2) : [];
+            const guestG = meta.globalBanEnabled ? normalizeGlobalBanIds(meta.guestGlobalBans || []).slice(0, 2) : [];
+            const leftGlobalBans = isSpectator
+                ? (resolvedIsBlue ? hostG : guestG)
+                : (amHost ? hostG : guestG);
+            const rightGlobalBans = isSpectator
+                ? (resolvedIsBlue ? guestG : hostG)
+                : (amHost ? guestG : hostG);
             banpicState = {
                 isBlueTeam: myIsBlue,
                 phase: 'ban',
@@ -12040,6 +12596,15 @@
                 timerDuration: gameDuration,
                 timerInterval: null,
                 selectedCharacters: [],
+                blueBans: [],
+                redBans: [],
+                bluePicks: [],
+                redPicks: [],
+                globalBanEnabled: !!meta.globalBanEnabled,
+                leftGlobalBans: leftGlobalBans,
+                rightGlobalBans: rightGlobalBans,
+                globalBans: initialGlobalBans,
+                allBannedIds: [...initialGlobalBans],
                 mode: { id: (meta.mode || 'eme'), name: (MODE_DATA && MODE_DATA[meta.mode] ? MODE_DATA[meta.mode].label : (meta.mode || 'エメラルドハント')) },
                 map: meta.mapName || '静かな広場',
                 roomId: roomId,
@@ -12088,6 +12653,7 @@
                     redBans: [],
                     bluePicks: [],
                     redPicks: [],
+                    globalBans: initialGlobalBans,
                     blueConfirmed: false,
                     redConfirmed: false
                 }).catch(e => console.warn('failed to init game node', e));
@@ -12129,7 +12695,10 @@
 
                 banpicState.bluePicks = gameData.bluePicks || [];
                 banpicState.redPicks = gameData.redPicks || [];
-                banpicState.allBannedIds = [...new Set([...(banpicState.blueBans || []), ...(banpicState.redBans || [])])];
+                banpicState.globalBans = meta.globalBanEnabled
+                    ? normalizeGlobalBanIds(Array.isArray(gameData.globalBans) ? gameData.globalBans : initialGlobalBans)
+                    : [];
+                banpicState.allBannedIds = [...new Set([...(banpicState.blueBans || []), ...(banpicState.redBans || []), ...(banpicState.globalBans || [])])];
 
                 // =====================================
                 // 2. フェーズ遷移の判定（ホストのみ実行）
@@ -12597,7 +13166,7 @@
             }
         }
 
-        async function startAiGame(modeKey, mapId, turnPref, timerSec) {
+        async function startAiGame(modeKey, mapId, turnPref, timerSec, globalBanEnabled = false) {
             if (!BRAWLERS || BRAWLERS.length === 0) {
                 if (typeof loadImageData === 'function') {
                     await loadImageData();
@@ -12624,6 +13193,22 @@
                 isBlueTeam = Math.random() < 0.5;
             }
 
+            const myGlobalBans = globalBanEnabled
+                ? globalBanBrawlerIds.map(gid => {
+                    const found = BRAWLERS.find(b => String(b.id) === String(gid));
+                    return found ? found.id : null;
+                }).filter(id => id !== null).slice(0, 2)
+                : [];
+            const cpuGlobalBans = [];
+            if (globalBanEnabled) {
+                const pool = BRAWLERS.filter(b => !b.unreleased && !myGlobalBans.includes(b.id));
+                while (cpuGlobalBans.length < 2 && pool.length > 0) {
+                    const idx = Math.floor(Math.random() * pool.length);
+                    cpuGlobalBans.push(pool.splice(idx, 1)[0].id);
+                }
+            }
+            const combinedGlobalBans = [...new Set([...myGlobalBans, ...cpuGlobalBans])];
+
             const gameDuration = Number(timerSec) || 20;
             banpicState = {
                 isTestMode: true,
@@ -12643,7 +13228,11 @@
                 redBans: [],
                 bluePicks: [],
                 redPicks: [],
-                allBannedIds: [],
+                globalBanEnabled: !!globalBanEnabled,
+                leftGlobalBans: myGlobalBans,
+                rightGlobalBans: cpuGlobalBans,
+                globalBans: combinedGlobalBans,
+                allBannedIds: [...combinedGlobalBans],
                 mode: { id: modeKey, name: modeLabel },
                 map: mapName,
                 roomId: null,
@@ -12692,6 +13281,36 @@
         const aiModeSelect = document.getElementById('ai-mode-select');
         const startAiMatchBtn = document.getElementById('start-ai-match-btn');
 
+        // モーダル内のセグメントボタン・ON/OFFスイッチ連動
+        function initModalToggles() {
+            document.querySelectorAll('.modal-seg-group').forEach(group => {
+                const targetId = group.dataset.target;
+                const hiddenInput = document.getElementById(targetId);
+                const buttons = group.querySelectorAll('.modal-seg-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        buttons.forEach(b => b.classList.remove('active'));
+                        btn.classList.add('active');
+                        if (hiddenInput) hiddenInput.value = btn.dataset.value || '';
+                    });
+                });
+            });
+
+            document.querySelectorAll('.modal-switch-btn').forEach(sw => {
+                const targetId = sw.dataset.target;
+                const hiddenInput = document.getElementById(targetId);
+                const labelEl = sw.querySelector('.switch-label');
+                sw.addEventListener('click', () => {
+                    const nextOn = !sw.classList.contains('is-on');
+                    sw.classList.toggle('is-on', nextOn);
+                    sw.setAttribute('aria-pressed', nextOn ? 'true' : 'false');
+                    if (labelEl) labelEl.textContent = nextOn ? '有効' : '無効';
+                    if (hiddenInput) hiddenInput.value = nextOn ? 'on' : 'off';
+                });
+            });
+        }
+        initModalToggles();
+
         if (aiGameBtn && aiMatchModal) {
             aiGameBtn.addEventListener('click', async () => {
                 if (!IMAGE_DATA || !IMAGE_DATA.maps) {
@@ -12718,11 +13337,17 @@
                 const mapSelect = document.getElementById('ai-map-select');
                 const turnSelect = document.getElementById('ai-turn-select');
                 const timerSelect = document.getElementById('ai-timer-select');
+                const globalBanSelect = document.getElementById('ai-global-ban-select');
                 const mapId = mapSelect ? mapSelect.value : '';
                 const turnPref = turnSelect ? turnSelect.value : 'random';
                 const timerSec = timerSelect ? Number(timerSelect.value) : 20;
+                const globalBanEnabled = (globalBanSelect && globalBanSelect.value === 'on');
+                if (globalBanEnabled && globalBanBrawlerIds.length < 2) {
+                    alert('グローバルBANを有効にするには、ユーザー設定から事前に2体選択してください。');
+                    return;
+                }
                 aiMatchModal.classList.remove('active');
-                startAiGame(modeKey, mapId, turnPref, timerSec);
+                startAiGame(modeKey, mapId, turnPref, timerSec, globalBanEnabled);
             });
         }
 
@@ -12730,7 +13355,7 @@
         const gameBackToLobbyBtn = document.getElementById('game-back-to-lobby-btn');
         if (gameBackToLobbyBtn) {
             gameBackToLobbyBtn.addEventListener('click', () => {
-                if (banpicState.isFavoriteSetup) {
+                if (banpicState.isFavoriteSetup || banpicState.isGlobalBanSetup) {
                     exitFavoriteSetup();
                     return;
                 }
@@ -12747,11 +13372,58 @@
             });
         }
 
-        // お気に入り設定モード制御
+        // お気に入り / グローバルBAN設定モード制御
         function updateFavoriteCountLabel() {
             const label = document.getElementById('favorite-count-label');
             if (label) {
                 label.textContent = `選択中: ${favoriteBrawlerIds.length}体`;
+            }
+        }
+
+        function updateGlobalBanCountLabel() {
+            const label = document.getElementById('favorite-count-label');
+            if (label) {
+                label.textContent = `選択中: ${globalBanBrawlerIds.length} / 2体`;
+            }
+            renderGlobalBanSlots();
+        }
+
+        function renderGlobalBanSlots() {
+            const container = document.getElementById('global-ban-slots');
+            if (!container) return;
+            container.innerHTML = '';
+            for (let i = 0; i < 2; i++) {
+                const slot = document.createElement('div');
+                const gid = globalBanBrawlerIds[i];
+                const brawler = gid !== undefined ? BRAWLERS.find(b => String(b.id) === String(gid)) : null;
+                if (brawler) {
+                    slot.className = 'global-ban-slot filled';
+                    slot.title = `${brawler.name}（タップで解除）`;
+                    slot.innerHTML = `
+                        <img src="${buildImageUrl(brawler.image, true)}" alt="${escapeHtml(brawler.name)}">
+                        <span class="global-ban-slot-badge" aria-hidden="true">&times;</span>
+                        <span class="global-ban-slot-name">${escapeHtml(brawler.name)}</span>
+                    `;
+                    slot.addEventListener('click', () => {
+                        const idx = globalBanBrawlerIds.indexOf(String(brawler.id));
+                        if (idx >= 0) {
+                            globalBanBrawlerIds.splice(idx, 1);
+                            saveGlobalBanBrawlers();
+                            updateGlobalBanCountLabel();
+                            renderCharacterGrid(false);
+                        }
+                    });
+                } else {
+                    slot.className = 'global-ban-slot';
+                    slot.innerHTML = `
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="opacity:0.65;">
+                            <circle cx="12" cy="12" r="9"></circle>
+                            <line x1="5.6" y1="5.6" x2="18.4" y2="18.4"></line>
+                        </svg>
+                        <span>枠 ${i + 1}</span>
+                    `;
+                }
+                container.appendChild(slot);
             }
         }
 
@@ -12764,6 +13436,7 @@
             stopPhaseTimer();
             clearBotActionTimer();
             banpicState.isFavoriteSetup = true;
+            banpicState.isGlobalBanSetup = false;
             banpicState.isTestMode = false;
             banpicState.phase = 'favorite';
             banpicState.allBannedIds = [];
@@ -12772,8 +13445,16 @@
             banpicState.selectedCharacters = [];
             banpicState.confirmed = false;
 
+            const panelTitle = document.querySelector('#favorite-setup-panel .favorite-setup-title');
+            const panelDesc = document.querySelector('#favorite-setup-panel .favorite-setup-desc');
+            if (panelTitle) panelTitle.textContent = 'お気に入りキャラ設定';
+            if (panelDesc) panelDesc.textContent = 'タップして選択すると色が付き、対戦時のキャラ一覧で左上から優先表示されます（お気に入り内は現在の並び順に準拠）。';
+
             const gameScreenEl = document.getElementById('game-screen');
-            if (gameScreenEl) gameScreenEl.classList.add('favorite-setup-mode');
+            if (gameScreenEl) {
+                gameScreenEl.classList.add('favorite-setup-mode');
+                gameScreenEl.classList.remove('global-ban-setup-mode');
+            }
             const usModal = document.getElementById('user-settings-modal');
             if (usModal) usModal.classList.remove('active');
             const phaseText = document.getElementById('phase-text');
@@ -12786,26 +13467,80 @@
             renderCharacterGrid(true);
         }
 
-        function exitFavoriteSetup() {
-            saveFavoriteBrawlers();
+        async function startGlobalBanSetup() {
+            if (!BRAWLERS || BRAWLERS.length === 0) {
+                if (typeof loadImageData === 'function') {
+                    await loadImageData();
+                }
+            }
+            stopPhaseTimer();
+            clearBotActionTimer();
             banpicState.isFavoriteSetup = false;
+            banpicState.isGlobalBanSetup = true;
+            banpicState.isTestMode = false;
+            banpicState.phase = 'globalban';
+            banpicState.allBannedIds = [];
+            banpicState.bluePicks = [];
+            banpicState.redPicks = [];
+            banpicState.selectedCharacters = [];
+            banpicState.confirmed = false;
+
+            const panelTitle = document.querySelector('#favorite-setup-panel .favorite-setup-title');
+            const panelDesc = document.querySelector('#favorite-setup-panel .favorite-setup-desc');
+            if (panelTitle) panelTitle.textContent = 'グローバルBAN設定（最大2体）';
+            if (panelDesc) panelDesc.textContent = '事前にBANしておくキャラクターを最大2体まで選択します。グローバルBANが有効な部屋では最初から使用禁止になります。';
+
+            const gameScreenEl = document.getElementById('game-screen');
+            if (gameScreenEl) {
+                gameScreenEl.classList.add('favorite-setup-mode', 'global-ban-setup-mode');
+            }
+            const usModal = document.getElementById('user-settings-modal');
+            if (usModal) usModal.classList.remove('active');
+            const phaseText = document.getElementById('phase-text');
+            if (phaseText) {
+                phaseText.textContent = 'グローバルBANするキャラクターを最大2体選択してください';
+                phaseText.style.color = '#ff6b81';
+            }
+            updateGlobalBanCountLabel();
+            showScreen('game-screen');
+            renderCharacterGrid(true);
+        }
+
+        function exitFavoriteSetup() {
+            if (banpicState.isGlobalBanSetup) {
+                saveGlobalBanBrawlers();
+            } else {
+                saveFavoriteBrawlers();
+            }
+            banpicState.isFavoriteSetup = false;
+            banpicState.isGlobalBanSetup = false;
             banpicState.phase = 'ban';
             const gameScreenEl = document.getElementById('game-screen');
-            if (gameScreenEl) gameScreenEl.classList.remove('favorite-setup-mode');
+            if (gameScreenEl) {
+                gameScreenEl.classList.remove('favorite-setup-mode', 'global-ban-setup-mode');
+            }
             renderCharacterGrid(true);
             showScreen('lobby-screen');
         }
 
         const favSetupBtn = document.getElementById('favorite-setup-btn');
         if (favSetupBtn) favSetupBtn.addEventListener('click', startFavoriteSetup);
+        const globalBanSetupBtn = document.getElementById('global-ban-setup-btn');
+        if (globalBanSetupBtn) globalBanSetupBtn.addEventListener('click', startGlobalBanSetup);
         const favSaveBtn = document.getElementById('favorite-save-btn');
         if (favSaveBtn) favSaveBtn.addEventListener('click', exitFavoriteSetup);
         const favClearBtn = document.getElementById('favorite-clear-btn');
         if (favClearBtn) {
             favClearBtn.addEventListener('click', () => {
-                favoriteBrawlerIds = [];
-                saveFavoriteBrawlers();
-                updateFavoriteCountLabel();
+                if (banpicState.isGlobalBanSetup) {
+                    globalBanBrawlerIds = [];
+                    saveGlobalBanBrawlers();
+                    updateGlobalBanCountLabel();
+                } else {
+                    favoriteBrawlerIds = [];
+                    saveFavoriteBrawlers();
+                    updateFavoriteCountLabel();
+                }
                 renderCharacterGrid(false);
             });
         }
@@ -12814,7 +13549,7 @@
         const gameExitBtn = document.getElementById('game-exit-btn');
         if (gameExitBtn) {
             gameExitBtn.addEventListener('click', async () => {
-                if (banpicState.isFavoriteSetup) {
+                if (banpicState.isFavoriteSetup || banpicState.isGlobalBanSetup) {
                     exitFavoriteSetup();
                     return;
                 }
@@ -13012,6 +13747,12 @@
             clearBotActionTimer();
             banpicState.isTestMode = false;
             banpicState.isSpectator = false;
+            banpicState.globalBanEnabled = false;
+            banpicState.globalBans = [];
+            banpicState.leftGlobalBans = [];
+            banpicState.rightGlobalBans = [];
+            const gsCleanup = document.getElementById('game-screen');
+            if (gsCleanup) gsCleanup.classList.remove('has-global-ban');
             const confirmBtn = document.getElementById('confirm-selection-btn');
             if (confirmBtn) confirmBtn.onclick = null;
 
