@@ -8069,7 +8069,7 @@
 
                 <div class="lobby-top-center">
                     <h1 class="lobby-app-title">BSDraft</h1>
-                    <span class="lobby-app-tag">BRAWL STARS BAN/PICK SIMULATOR</span>
+                    <span class="lobby-app-tag">BRAWL STARS BAN/PICK SIMULATOR <span id="app-version-label" style="opacity: 0.85; margin-left: 6px; font-weight: 700;">v1.2.0 (2026.12.02)</span></span>
                 </div>
 
                 <div class="lobby-top-right">
@@ -10488,29 +10488,47 @@
 
                 const user = result.user;
                 currentUserId = user.uid;
-                currentUserName = user.displayName || currentUserName || 'ユーザー';
+                const googleProviderProfile = user.providerData && user.providerData.find(p => p.photoURL);
+                const resolvedPhotoUrl = user.photoURL || (googleProviderProfile && googleProviderProfile.photoURL) || null;
+                const defaultName = user.displayName || 'ユーザー';
+                const defaultAvatar = resolvedPhotoUrl || GOOGLE_ICON_URL;
+
+                // DBに既存の保存済みプロフィールがあれば優先し、初回ログイン時のみ初期値を書き込む
+                let resolvedName = defaultName;
+                let resolvedAvatar = defaultAvatar;
+                try {
+                    const snap = await get(ref(database, `users/${currentUserId}`));
+                    const profile = snap.val();
+                    if (profile) {
+                        if (profile.displayName) resolvedName = profile.displayName;
+                        if (profile.avatar && (profile.avatar !== GOOGLE_ICON_URL || !resolvedPhotoUrl)) {
+                            resolvedAvatar = profile.avatar;
+                        }
+                        const patch = {};
+                        if (!profile.displayName && resolvedName) patch.displayName = resolvedName;
+                        if (!profile.avatar && resolvedAvatar) patch.avatar = resolvedAvatar;
+                        if (Object.keys(patch).length > 0) {
+                            await update(ref(database, `users/${currentUserId}`), patch);
+                        }
+                    } else {
+                        await update(ref(database, `users/${currentUserId}`), {
+                            displayName: resolvedName,
+                            avatar: resolvedAvatar
+                        });
+                    }
+                } catch (err) {
+                    console.warn('プロフィールDB取得・保存エラー:', err);
+                }
+
+                currentUserName = resolvedName;
                 currentUserNameEl.textContent = currentUserName;
                 const displayNameInput = document.getElementById('display-name-input');
                 if (displayNameInput) displayNameInput.value = currentUserName;
-
-                // Googleのプロフィール画像があれば使い（providerDataも確認）、無ければGoogleアイコンを表示
-                const googleProviderProfile = user.providerData && user.providerData.find(p => p.photoURL);
-                const resolvedPhotoUrl = user.photoURL || (googleProviderProfile && googleProviderProfile.photoURL) || null;
-                userAvatarUrl = resolvedPhotoUrl || GOOGLE_ICON_URL;
+                userAvatarUrl = resolvedAvatar;
                 localStorage.setItem('userName', currentUserName);
                 localStorage.setItem('userAvatar', userAvatarUrl);
                 setAvatarSafe(userAvatarEl, userAvatarUrl, currentUserName || 'avatar');
                 setAvatarSafe(userAvatarLargeEl, userAvatarUrl, currentUserName || 'avatar');
-
-                // DBにも保存（他クライアントが取得できるように）
-                try {
-                    await update(ref(database, `users/${currentUserId}`), {
-                        displayName: currentUserName,
-                        avatar: userAvatarUrl
-                    });
-                } catch (err) {
-                    console.warn('プロフィールDB保存エラー:', err);
-                }
 
                 updateAuthStateUI();
             } catch (error) {
@@ -10813,17 +10831,7 @@
         // リダイレクト認証結果のチェック（モバイルやポップアップブロック時のフォールバック処理）
         getRedirectResult(auth).then((result) => {
             if (result && result.user) {
-                const user = result.user;
-                currentUserId = user.uid;
-                currentUserName = user.displayName || currentUserName || 'ユーザー';
-                currentUserNameEl.textContent = currentUserName;
-                if (user.photoURL) {
-                    userAvatarUrl = user.photoURL;
-                } else {
-                    userAvatarUrl = GOOGLE_ICON_URL;
-                }
-                setAvatarSafe(userAvatarEl, userAvatarUrl, 'avatar');
-                setAvatarSafe(userAvatarLargeEl, userAvatarUrl, 'avatar');
+                // DB優先のプロフィール反映は onAuthStateChanged に任せる
                 updateAuthStateUI();
             }
         }).catch((err) => {
