@@ -91,13 +91,17 @@
     .tag-standard { background: rgba(146,181,188,0.25); color: #4a7e88; }
     .tag-component { background: rgba(154,176,143,0.3); color: #5a7b52; }
   </style>
+  <link rel="stylesheet" href="./gallery/gallery.css">
 </head>
 <body>
 
   <site-header site-name="Gallery"></site-header>
 
-  <hl-layout cols="2" class="fluffy-entry delay-2">
-    <div class="hl-layout-main">
+  <hl-layout cols="1" size="full" class="gx-shell">
+
+    <!-- 左ナビ（/components/gallery/gallery.js が生成） -->
+    <nav class="gx-nav" data-page="embed" aria-label="ギャラリーナビゲーション"></nav>
+    <main class="hl-layout-main gx-main fluffy-entry delay-2">
 
       <hl-breadcrumb
         level1-name="Archive" level1-url="/archive/"
@@ -366,27 +370,14 @@
         </table>
       </hl-table>
 
-    </div><!-- /hl-layout-main -->
+    </main><!-- /hl-layout-main -->
 
     <!-- サイドバー -->
-    <aside class="hl-layout-sidebar">
-      <hl-profile></hl-profile>
-      <hl-sidebar-box title="ギャラリー">
-        <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
-          <li><a href="/archive/other/halcyon_ui_design/" class="hl-link">インデックス</a></li>
-          <li><a href="./demo_foundation.html" class="hl-link">デザイン基礎</a></li>
-          <li><a href="./demo_ui.html" class="hl-link">UI コンポーネント</a></li>
-          <li><a href="./demo_content.html" class="hl-link">コンテンツ</a></li>
-          <li><a href="./demo_data.html" class="hl-link">データ・フォーム</a></li>
-          <li style="font-weight:700;color:var(--clr-brown);">動画埋め込み（現在）</li>
-        </ul>
-      </hl-sidebar-box>
-      <hl-toc></hl-toc>
-    </aside>
 
   </hl-layout>
 
   <site-footer copy="5Gkyu"></site-footer>
   <script src="/components/components.js"></script>
+  <script src="./gallery/gallery.js" defer></script>
 </body>
 </html>

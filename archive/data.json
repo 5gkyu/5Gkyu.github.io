@@ -8,6 +8,13 @@
         "cols": 3,
         "items": [
           {
+            "title": "フォントプレビュー・比較ツール",
+            "tag": "開発ツール",
+            "href": "/archive/app/font-preview/",
+            "image": "/icon/404grid.png",
+            "description": "ローカルフォントやWebフォントを読み込み、同じ文章を並列比較できるツール。サイズ・太さ・行間調整、日英比較、CSSコード出力に対応。"
+          },
+          {
             "title": "ブロスタのプレイヤータグとチームコードの仕組み",
             "tag": "ブロスタ・解説",
             "href": "/archive/play/BrawlStars/tag-and-teamcode/",
@@ -66,6 +73,13 @@
             "href": "/archive/app/audio-tag-editor/",
             "image": "/icon/404grid.png",
             "description": "音声ファイル（MP3/FLAC/WAV/M4A）の曲名・アーティスト・アルバム・ジャケット画像をブラウザ上で直接編集・保存。"
+          },
+          {
+            "title": "ボカロプレイリスト相互変換",
+            "tag": "メディアツール",
+            "href": "/archive/app/vocaloid-playlist-converter/",
+            "image": "/icon/404grid.png",
+            "description": "VocaDB経由でYouTube再生リストとniconicoマイリストを相互変換。抽出・自動追加用ブックマークレット付き。"
           }
         ]
       },
@@ -132,10 +146,10 @@
           },
           {
             "title": "Xplore",
-            "tag": "開発ツール",
+            "tag": "Xツール",
             "href": "https://5gkyu.github.io/Xplore/",
             "image": "/icon/404grid.png",
-            "description": "会話や思考を探索的にたどれる Web ツール。"
+            "description": "期間指定・エンゲージメント・アカウント指定など、Xの高度な検索コマンドを簡単に作成・実行できる検索補助ツール。"
           },
           {
             "title": "リダイレクトページ作成",
@@ -150,6 +164,13 @@
             "href": "/archive/app/color/",
             "image": "/icon/404grid.png",
             "description": "カラーコードに近い色の「日本語名」を検索。Webデザインやイラスト制作に。"
+          },
+          {
+            "title": "フォントプレビュー・比較ツール",
+            "tag": "開発ツール",
+            "href": "/archive/app/font-preview/",
+            "image": "/icon/404grid.png",
+            "description": "ローカルフォントやWebフォントを読み込み、同じ文章を並列比較できるツール。サイズ・太さ・行間調整、日英比較、CSSコード出力に対応。"
           }
         ]
       },

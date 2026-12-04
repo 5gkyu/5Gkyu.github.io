@@ -41,14 +41,18 @@
     }
     .typo-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; color: #EEAFA1; text-transform: uppercase; margin-bottom: 0.3rem; display: block; }
   </style>
+  <link rel="stylesheet" href="./gallery/gallery.css">
 </head>
 <body>
 
   <site-header site-name="Gallery"></site-header>
 
-  <hl-layout cols="2" class="fluffy-entry delay-2">
+  <hl-layout cols="1" size="full" class="gx-shell">
 
-    <div class="hl-layout-main">
+    <!-- 左ナビ（/components/gallery/gallery.js が生成） -->
+    <nav class="gx-nav" data-page="ui" aria-label="ギャラリーナビゲーション"></nav>
+
+    <main class="hl-layout-main gx-main fluffy-entry delay-2">
 
       <hl-breadcrumb
         level1-name="Archive" level1-url="/archive/"
@@ -642,33 +646,15 @@ HlToast.show('エラーです', 'warning');</hl-code>
         </hl-tabs>
       </section>
 
-    </div><!-- /hl-layout-main -->
+    </main><!-- /hl-layout-main -->
 
-    <!-- ─── 右：サイドバー ─── -->
-    <aside class="hl-layout-sidebar">
-      <hl-app-sheet label="サイドバーを開く">
-        <div class="sidebar-sticky">
-          <hl-profile></hl-profile>
-          <hl-sidebar-box title="ギャラリー">
-            <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:0.5rem;font-size:0.85rem;">
-              <li><a href="/archive/other/halcyon_ui_design/" class="hl-link">インデックス</a></li>
-              <li><a href="./demo_foundation.html" class="hl-link">デザイン基礎</a></li>
-              <li style="font-weight:700;color:var(--clr-brown);">UI コンポーネント（現在）</li>
-              <li><a href="./demo_content.html" class="hl-link">コンテンツ</a></li>
-              <li><a href="./demo_data.html" class="hl-link">データ・フォーム</a></li>
-              <li><a href="./demo_embed.html" class="hl-link">動画埋め込み</a></li>
-            </ul>
-          </hl-sidebar-box>
-          <hl-toc></hl-toc>
-        </div>
-      </hl-app-sheet>
-    </aside>
 
   </hl-layout>
 
   <site-footer copy="5Gkyu"></site-footer>
 
   <script src="./components.js"></script>
+  <script src="./gallery/gallery.js" defer></script>
   <script>
     // ローディングボタンデモ
     function demoLoading(btn) {

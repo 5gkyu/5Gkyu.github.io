@@ -500,12 +500,57 @@
       border-color: var(--clr-brown, #6A564A);
     }
 
-    .feature-list {
-      margin-top: 1.2rem;
-      padding-left: 1.2rem;
-      font-size: 0.88rem;
+    /* 補足情報カード（対応フォーマット＋主な特徴を1枚に集約） */
+    .v2a-info-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+    @media (min-width: 700px) {
+      .v2a-info-grid {
+        grid-template-columns: 1fr 1.35fr;
+        gap: 1.6rem;
+      }
+    }
+    .v2a-info-heading {
+      font-size: 0.92rem;
       color: var(--clr-brown, #6A564A);
-      line-height: 1.7;
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .v2a-format-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      font-size: 0.84rem;
+      color: var(--clr-brown, #6A564A);
+      line-height: 1.6;
+    }
+    .v2a-format-row {
+      display: flex;
+      gap: 0.5rem;
+      align-items: baseline;
+    }
+    .v2a-format-badge {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.12rem 0.48rem;
+      border-radius: 6px;
+      background: rgba(154, 176, 143, 0.16);
+      color: var(--clr-brown, #6A564A);
+    }
+    .feature-list {
+      padding-left: 1.15rem;
+      font-size: 0.84rem;
+      color: var(--clr-brown, #6A564A);
+      line-height: 1.68;
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
     }
   </style>
 </head>
@@ -513,7 +558,7 @@
 
   <site-header site-name="動画音声抽出・MP3変換"></site-header>
 
-  <hl-layout cols="2" class="fluffy-entry delay-1">
+  <hl-layout cols="1" class="fluffy-entry delay-1">
     <div class="hl-layout-main">
       <hl-breadcrumb
         current="動画音声抽出・MP3変換"
@@ -712,47 +757,40 @@
         </div>
       </hl-card>
 
-      <!-- 使い方の解説 -->
-      <hl-card style="margin-top: 2rem;">
-        <h3 style="font-size: 1.1rem; color: var(--clr-brown); margin-bottom: 0.8rem; font-weight: 700; display: flex; align-items: center; gap: 0.45rem;">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
-          <span>このツールの特徴と音質について</span>
-        </h3>
-        <ul class="feature-list">
-          <li><strong>安心の完全クライアントサイド処理</strong>: 動画ファイルはご使用の端末内（ブラウザ）でのみ処理されます。外部サーバーへのアップロードは行われないため、プライベートな動画でも安心です。</li>
-          <li><strong>ジャケット画像（アルバムアート）対応</strong>: 手持ちの画像を設定できるほか、動画の好きなシーンを1クリックでジャケットとして抽出・埋め込みできます。</li>
-          <li><strong>タグ・メタデータ埋め込み</strong>: アーティスト名やリリース年を入力すると、MP3の内部タグ（ID3v2）に直接記録され、スマートフォンやミュージックプレーヤーでアルバム情報として認識されます。</li>
-          <li><strong>MP3 最高品質（320kbps）</strong>: MP3規格の上限である320kbpsでエンコードするため、人の耳では元の動画と聞き分けがつかない高品位なサウンドで保存されます。</li>
-          <li><strong>WAV（完全無劣化）</strong>: 音声波形データを圧縮せずそのまま16-bit PCMとして書き出すため、波形の欠損が一切ないスタジオ品質の音声を保存できます。</li>
-        </ul>
+      <!-- 補足情報（対応フォーマット・主な特徴を1枚に集約） -->
+      <hl-card style="margin-top: 1.5rem;">
+        <div class="v2a-info-grid">
+          <div>
+            <h3 class="v2a-info-heading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
+              <span>対応フォーマット</span>
+            </h3>
+            <div class="v2a-format-list">
+              <div class="v2a-format-row">
+                <span class="v2a-format-badge">入力</span>
+                <span>MP4, MOV, WebM, MKV, AVI, M4V / MP3, WAV, M4A, FLAC 等</span>
+              </div>
+              <div class="v2a-format-row">
+                <span class="v2a-format-badge">出力</span>
+                <span>MP3 (320k / 192k / 128k), WAV (PCM 16bit 無劣化)</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 class="v2a-info-heading">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>主な特徴</span>
+            </h3>
+            <ul class="feature-list">
+              <li><strong>完全ブラウザ処理</strong>：ファイルは外部サーバーに送信されません。</li>
+              <li><strong>タグ・ジャケット対応</strong>：ID3v2タグや画像（動画コマ切り出し可）を埋め込めます。</li>
+              <li><strong>高音質出力</strong>：MP3最高320kbpsおよび完全無劣化WAVに対応しています。</li>
+            </ul>
+          </div>
+        </div>
       </hl-card>
 
-    </div>
-
-    <!-- サイドバー -->
-    <div class="hl-layout-side">
-      <div style="position: sticky; top: 100px; display: flex; flex-direction: column; gap: 1.5rem;">
-        <hl-card style="margin-bottom: 0; padding: 1.2rem;">
-          <h4 style="font-size: 0.95rem; color: var(--clr-brown); font-weight: 700; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect><line x1="12" y1="18" x2="12.01" y2="18"></line></svg>
-            <span>対応フォーマット</span>
-          </h4>
-          <p style="font-size: 0.82rem; color: var(--clr-brown); opacity: 0.85; line-height: 1.6;">
-            <strong>入力:</strong> MP4, MOV, WebM, MKV, AVI, M4V, etc.<br>
-            <strong>出力:</strong> MP3 (320k / 192k / 128k), WAV (PCM 16bit)
-          </p>
-        </hl-card>
-
-        <hl-card style="margin-bottom: 0; padding: 1.2rem;">
-          <h4 style="font-size: 0.95rem; color: var(--clr-brown); font-weight: 700; margin-bottom: 0.6rem; display: flex; align-items: center; gap: 0.4rem;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-            <span>音声抽出のヒント</span>
-          </h4>
-          <p style="font-size: 0.82rem; color: var(--clr-brown); opacity: 0.85; line-height: 1.6;">
-            動画からBGMやトークを抜き出し、ジャケット画像やアーティスト名を設定しておくと、スマホのミュージックライブラリや車載オーディオでもきれいに整理・表示されます。
-          </p>
-        </hl-card>
-      </div>
     </div>
   </hl-layout>
 

@@ -1722,266 +1722,381 @@
     }
 
     /* ABOUT 表紙（サイトの顔）デザイン */
-    .ab-cover {
-      position: relative;
-      border: 1.5px solid var(--ink);
-      border-radius: 6px;
-      background-color: var(--paper);
-      overflow: hidden;
-      box-shadow: 3px 4px 0 rgba(59, 48, 42, 0.14);
+    .ab-frontis {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.85rem, 1.8vh, 1.25rem);
+      padding: 0.2rem 0.15rem 0.45rem;
     }
 
-    body.is-night-mode .ab-cover {
-      background-color: #1F1916;
-      border-color: rgba(242, 232, 213, 0.4);
+    .ab-hero-stage {
+      display: grid;
+      grid-template-columns: minmax(165px, 0.9fr) minmax(0, 1.35fr);
+      align-items: center;
+      gap: clamp(0.9rem, 2vw, 1.45rem);
+      padding-bottom: clamp(0.75rem, 1.6vh, 1.05rem);
+      border-bottom: 1px dashed rgba(106, 86, 74, 0.32);
+    }
+
+    body.is-night-mode .ab-hero-stage {
+      border-bottom-color: rgba(242, 232, 213, 0.22);
+    }
+
+    .ab-hero-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      min-width: 0;
+    }
+
+    .ab-lead {
+      font-size: clamp(0.8rem, 1.5vh, 0.88rem);
+      line-height: 1.75;
+      color: var(--ink);
+    }
+
+    .ab-facts {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.24rem;
+      padding-left: 0.1rem;
+      font-size: 0.7rem;
+      color: var(--brown);
+    }
+
+    .ab-facts li {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .ab-facts li::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: var(--sage);
+      flex-shrink: 0;
+    }
+
+    .ab-fact-sp {
+      display: none;
+    }
+
+    @media (max-width: 1023px) {
+      .ab-fact-pc {
+        display: none;
+      }
+
+      .ab-fact-sp {
+        display: inline;
+      }
+    }
+
+    .ab-byline {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.1rem;
+      width: fit-content;
+      padding: 0.24rem 0.58rem 0.24rem 0.28rem;
+      border: 1px solid rgba(59, 48, 42, 0.26);
+      border-radius: 999px;
+      background-color: rgba(251, 246, 234, 0.78);
+    }
+
+    body.is-night-mode .ab-byline {
+      background-color: rgba(38, 32, 27, 0.78);
+      border-color: rgba(242, 232, 213, 0.24);
+    }
+
+    .ab-byline-avatars {
+      display: flex;
+      align-items: center;
+    }
+
+    .ab-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--cream);
+      background-color: var(--cream);
+    }
+
+    .ab-avatar+.ab-avatar {
+      margin-left: -7px;
+    }
+
+    .ab-byline-text {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink);
+    }
+
+    .ab-polaroid {
+      position: relative;
+      background-color: var(--cream);
+      border: 1.4px solid var(--ink);
+      border-radius: 4px;
+      padding: 0.44rem 0.44rem 0.56rem;
+      box-shadow: 3px 4px 0 rgba(59, 48, 42, 0.14);
+      transform: rotate(-1.8deg);
+      transition: transform 0.3s cubic-bezier(0.22, 1.3, 0.36, 1), box-shadow 0.25s ease;
+    }
+
+    .ab-polaroid:hover {
+      transform: rotate(0deg) translateY(-2px);
+      box-shadow: 4px 6px 0 rgba(59, 48, 42, 0.18);
+    }
+
+    body.is-night-mode .ab-polaroid {
+      background-color: #251F1A;
+      border-color: rgba(242, 232, 213, 0.42);
       box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.42);
     }
 
-    .ab-cover-visual {
-      position: relative;
-      height: clamp(118px, 19vh, 152px);
-      overflow: hidden;
-      border-bottom: 1.2px solid var(--ink);
-      background: #14171C;
+    .ab-polaroid-tape {
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      width: 54px;
+      height: 15px;
+      transform: translateX(-50%) rotate(2.5deg);
+      background-color: rgba(227, 193, 122, 0.72);
+      border: 1px solid rgba(59, 48, 42, 0.22);
+      box-shadow: 0 1px 2px rgba(59, 48, 42, 0.1);
+      pointer-events: none;
     }
 
-    .ab-cover-bg {
+    .ab-polaroid-frame {
+      position: relative;
+      aspect-ratio: 16 / 10;
+      overflow: hidden;
+      border: 1px solid rgba(59, 48, 42, 0.35);
+      background-color: #14171C;
+    }
+
+    .ab-polaroid-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: center 42%;
-      opacity: 0.88;
-      filter: contrast(1.04) saturate(0.92);
+      display: block;
     }
 
-    .ab-cover-scrim {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, rgba(20, 23, 28, 0.78) 0%, rgba(20, 23, 28, 0.32) 55%, rgba(20, 23, 28, 0.16) 100%);
+    .ab-polaroid-cap {
+      margin-top: 0.38rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'DotGothic16', sans-serif;
+      font-size: 0.55rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+      padding: 0 0.1rem;
     }
 
-    .ab-cover-overlay {
-      position: absolute;
-      inset: 0;
+    .ab-picks-wrap {
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 0.72rem 0.9rem;
-      color: #FBF6EA;
+      gap: 0.52rem;
     }
 
-    .ab-cover-top {
+    .ab-picks-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.5rem;
     }
 
-    .ab-cover-kicker {
+    .ab-picks-label {
       font-family: 'DotGothic16', sans-serif;
-      font-size: 0.58rem;
-      letter-spacing: 0.14em;
-      padding: 0.12rem 0.46rem;
-      border: 1px solid rgba(251, 246, 234, 0.45);
-      border-radius: 3px;
-      background-color: rgba(20, 23, 28, 0.55);
-      backdrop-filter: blur(4px);
+      font-size: 0.64rem;
+      letter-spacing: 0.12em;
+      color: var(--ink-soft);
     }
 
-    .ab-cover-compass {
-      width: 28px;
-      height: 28px;
-      opacity: 0.86;
-      filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.45));
+    .ab-picks-all {
+      font-family: 'DotGothic16', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(59, 48, 42, 0.4);
+      padding-bottom: 1px;
+      transition: opacity 0.2s ease;
     }
 
-    .ab-cover-title-row {
-      display: flex;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 0.6rem;
+    .ab-picks-all:hover {
+      opacity: 0.68;
     }
 
-    .ab-cover-brand {
-      font-family: 'Fraunces', 'Quicksand', serif;
-      font-size: clamp(1.35rem, 3vw, 1.78rem);
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      line-height: 1.05;
-      color: #FBF6EA;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+    body.is-night-mode .ab-picks-all {
+      border-bottom-color: rgba(242, 232, 213, 0.4);
     }
 
-    .ab-cover-sub {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: rgba(251, 246, 234, 0.9);
-      margin-top: 0.18rem;
+    .ab-picks-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.68rem;
     }
 
-    .ab-cover-avatars {
-      display: flex;
-      align-items: center;
-      flex-shrink: 0;
-    }
-
-    .ab-avatar {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #FBF6EA;
-      background-color: var(--cream);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.32);
-    }
-
-    .ab-avatar+.ab-avatar {
-      margin-left: -10px;
-    }
-
-    .ab-cover-body {
-      padding: 0.72rem 0.88rem 0.8rem;
+    .ab-pick-card {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 0.62rem;
-    }
-
-    .ab-intro-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .ab-intro-text {
-      flex: 1;
-      min-width: 220px;
-      font-size: 0.74rem;
-      line-height: 1.62;
-      color: var(--brown);
-    }
-
-    .ab-stat-badges {
-      display: flex;
-      align-items: center;
-      gap: 0.38rem;
-      flex-shrink: 0;
-    }
-
-    .ab-stat-pill {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 0.28rem 0.56rem;
-      border: 1px dashed rgba(59, 48, 42, 0.38);
-      border-radius: 4px;
+      gap: 0.32rem;
+      padding: 0.82rem 0.95rem 0.86rem 1.12rem;
+      border: 1.35px solid rgba(59, 48, 42, 0.38);
+      border-radius: 6px;
       background-color: var(--cream);
-      min-width: 62px;
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: 2.5px 3px 0 rgba(59, 48, 42, 0.1);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, box-shadow 0.2s ease;
+      overflow: hidden;
     }
 
-    body.is-night-mode .ab-stat-pill {
-      background-color: rgba(38, 32, 27, 0.85);
+    .ab-pick-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+      background-color: var(--pk-clr, var(--sage));
+    }
+
+    .ab-pick-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--ink);
+      box-shadow: 3.5px 4px 0 rgba(59, 48, 42, 0.15);
+    }
+
+    body.is-night-mode .ab-pick-card {
+      background-color: rgba(34, 28, 24, 0.86);
       border-color: rgba(242, 232, 213, 0.28);
     }
 
-    .ab-stat-num {
-      font-family: 'Quicksand', sans-serif;
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--ink);
-      line-height: 1.1;
-    }
-
-    .ab-stat-lbl {
-      font-family: 'DotGothic16', sans-serif;
-      font-size: 0.52rem;
-      letter-spacing: 0.08em;
-      color: var(--ink-soft);
-    }
-
-    .ab-genre-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
-
-    .ab-genre-btn {
-      appearance: none;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 0.26rem;
-      padding: 0.56rem 0.64rem;
-      border: 1.2px solid rgba(59, 48, 42, 0.36);
-      border-radius: 5px;
-      background-color: rgba(251, 246, 234, 0.94);
-      color: var(--ink);
-      font-family: inherit;
-      box-shadow: 2px 2px 0 rgba(59, 48, 42, 0.08);
-      transition: transform 0.2s var(--ease), border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ab-genre-btn:hover {
-      transform: translateY(-2px);
-      border-color: var(--ink);
-      box-shadow: 3px 3px 0 rgba(59, 48, 42, 0.14);
-    }
-
-    body.is-night-mode .ab-genre-btn {
-      background-color: rgba(28, 23, 19, 0.9);
-      border-color: rgba(242, 232, 213, 0.26);
-    }
-
-    .ab-genre-head {
+    .ab-pick-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.3rem;
+      gap: 0.4rem;
     }
 
-    .ab-genre-icon-row {
+    .ab-pick-tag {
+      font-family: 'DotGothic16', sans-serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.1em;
+      color: var(--ink-soft);
+    }
+
+    .ab-pick-title {
+      font-size: 0.9rem;
+      font-weight: 900;
+      line-height: 1.3;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .ab-pick-desc {
+      font-size: 0.72rem;
+      line-height: 1.5;
+      color: var(--brown);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .ab-archive-bar {
       display: flex;
       align-items: center;
-      gap: 0.34rem;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.95rem 1.2rem;
+      border: 1.5px solid var(--ink);
+      border-radius: 7px;
+      background-color: var(--cream);
+      color: var(--ink);
+      text-decoration: none;
+      box-shadow: 2.5px 3px 0 rgba(59, 48, 42, 0.14);
+      transition: transform 0.2s var(--ease), border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .ab-genre-ico {
-      width: 15px;
-      height: 15px;
-      color: var(--ink-soft);
-      flex-shrink: 0;
+    .ab-archive-bar:hover {
+      transform: translateY(-2px);
+      background-color: var(--paper);
+      box-shadow: 3.5px 4px 0 rgba(59, 48, 42, 0.2);
     }
 
-    .ab-genre-name {
-      font-size: 0.78rem;
-      font-weight: 900;
+    .ab-archive-bar-main {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+
+    .ab-archive-bar-title {
+      font-family: 'Quicksand', 'Zen Maru Gothic', sans-serif;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
       color: var(--ink);
     }
 
-    .ab-genre-desc {
-      font-size: 0.66rem;
-      line-height: 1.48;
-      color: var(--brown);
-    }
-
-    .ab-genre-foot {
-      margin-top: auto;
-      padding-top: 0.18rem;
+    .ab-archive-bar-sub {
       font-family: 'DotGothic16', sans-serif;
-      font-size: 0.56rem;
-      letter-spacing: 0.06em;
+      font-size: 0.66rem;
+      letter-spacing: 0.1em;
       color: var(--ink-soft);
     }
 
+    .ab-archive-bar svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      flex-shrink: 0;
+      opacity: 0.8;
+      transition: transform 0.25s var(--ease), opacity 0.2s ease;
+    }
+
+    .ab-archive-bar:hover svg {
+      transform: translateX(3px);
+      opacity: 1;
+    }
+
+    body.is-night-mode .ab-archive-bar {
+      background-color: rgba(34, 28, 24, 0.72);
+      border-color: rgba(242, 232, 213, 0.3);
+    }
+
+    body.is-night-mode .ab-archive-bar:hover {
+      background-color: rgba(45, 37, 31, 0.92);
+      border-color: rgba(242, 232, 213, 0.65);
+    }
+
     @media (max-width: 640px) {
-      .ab-genre-grid {
+      .ab-hero-stage {
         grid-template-columns: 1fr;
       }
 
-      .ab-cover-visual {
-        height: 112px;
+      .ab-polaroid {
+        max-width: 240px;
+        justify-self: center;
+      }
+
+      .ab-picks-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -4803,6 +4918,110 @@
       fill: var(--mustard);
     }
 
+    .wall-earphones {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: clamp(0.1rem, 0.4vh, 0.3rem) 0;
+      pointer-events: auto;
+    }
+
+    .wall-earphones-svg {
+      display: block;
+      height: clamp(56px, 8vh, 76px);
+      width: auto;
+      overflow: visible;
+    }
+
+    .wall-earphones-svg .line-ink {
+      stroke: var(--ink);
+      fill: none;
+      transition: stroke 0.4s ease;
+    }
+
+    .wall-earphones-svg .fill-paper {
+      fill: var(--paper);
+      stroke: var(--ink);
+      transition: fill 0.4s ease, stroke 0.4s ease;
+    }
+
+    .wall-earphones-svg .fill-cream {
+      fill: var(--cream);
+      stroke: var(--ink);
+      transition: fill 0.4s ease, stroke 0.4s ease;
+    }
+
+    .wall-earphones-svg .fill-ink {
+      fill: var(--ink);
+      stroke: none;
+      transition: fill 0.4s ease;
+    }
+
+    .wall-earphones-svg .fill-accent {
+      fill: var(--mustard);
+      stroke: var(--ink);
+      transition: fill 0.4s ease, stroke 0.4s ease;
+    }
+
+    .wall-earphones-svg .earphones-swing {
+      transform-origin: 55px 14px;
+      transition: transform 0.65s cubic-bezier(0.22, 1.3, 0.36, 1);
+    }
+
+    .wall-earphones:hover .earphones-swing {
+      transform: rotate(-3.2deg);
+    }
+
+    .col-right-wall {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .wall-video-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border: 1.5px solid var(--ink);
+      border-radius: 6px;
+      background: #14171C url('https://i.ytimg.com/vi/VzyRFyPadiw/hqdefault.jpg') center / cover no-repeat;
+      box-shadow: 2.5px 3px 0 rgba(59, 48, 42, 0.14);
+      overflow: hidden;
+    }
+
+    .wall-video-frame iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    .wall-video-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 0.4rem;
+      background: linear-gradient(180deg, rgba(20, 23, 28, 0.05) 35%, rgba(20, 23, 28, 0.72) 100%);
+      color: #FBF6EA;
+      font-family: 'DotGothic16', sans-serif;
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      text-decoration: none;
+    }
+
+    .wall-video-fallback:hover {
+      background: linear-gradient(180deg, rgba(20, 23, 28, 0.12) 30%, rgba(20, 23, 28, 0.85) 100%);
+    }
+
+    @media (max-width: 1023px) {
+      .col-right-wall {
+        grid-template-columns: 1fr;
+      }
+    }
+
     .idx-sum-item {
       display: flex;
       flex-direction: column;
@@ -4825,12 +5044,11 @@
       flex-shrink: 0;
     }
 
-    /* 左カラム：X / Discord 独立カード（2行・大きめ配置） */
     .left-sns-row {
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.88rem;
-      margin-top: clamp(0.9rem, 2.2vh, 1.4rem);
+      gap: clamp(0.45rem, 1.05vh, 0.72rem);
+      margin-top: clamp(0.6rem, 1.5vh, 1.05rem);
       padding: 0 0.2rem;
     }
 
@@ -4838,10 +5056,10 @@
       display: flex;
       align-items: center;
       justify-content: flex-start;
-      gap: 0.85rem;
+      gap: 0.72rem;
       width: fit-content;
       max-width: 100%;
-      padding: 0.72rem 1.2rem;
+      padding: clamp(0.42rem, 0.95vh, 0.58rem) 0.95rem;
       border: 1.5px solid var(--ink);
       border-radius: 8px;
       background-color: var(--cream);
@@ -4863,6 +5081,12 @@
       transform: rotate(1.8deg);
     }
 
+    .left-sns-card--steam {
+      justify-self: start;
+      margin-left: 0.35rem;
+      transform: rotate(-1.4deg);
+    }
+
     .left-sns-card:hover {
       transform: rotate(0deg) translateY(-2px);
       box-shadow: 4px 5px 0 rgba(59, 48, 42, 0.18);
@@ -4880,8 +5104,8 @@
     }
 
     .left-sns-ico {
-      width: 52px;
-      height: 52px;
+      width: clamp(36px, 4.8vh, 44px);
+      height: clamp(36px, 4.8vh, 44px);
       object-fit: contain;
       flex-shrink: 0;
       user-select: none;
@@ -4901,7 +5125,8 @@
       gap: 0.1rem;
     }
 
-    .left-sns-card--x .left-sns-meta {
+    .left-sns-card--x .left-sns-meta,
+    .left-sns-card--steam .left-sns-meta {
       align-items: flex-start;
       text-align: left;
     }
@@ -4920,7 +5145,7 @@
 
     .left-sns-handle {
       font-family: 'Quicksand', sans-serif;
-      font-size: 1.2rem;
+      font-size: clamp(1rem, 1.85vh, 1.12rem);
       font-weight: 800;
       color: var(--ink);
       letter-spacing: 0.02em;
@@ -5416,6 +5641,10 @@
       .desk-scene {
         --item-h: 74px;
       }
+
+      .wall-earphones-svg {
+        height: 70px;
+      }
     }
 
     @media (max-height: 650px) and (min-width: 1024px) {
@@ -5556,7 +5785,8 @@
 
       .col-right .index-box,
       .col-right .archive-all,
-      .col-right .idx-diamond {
+      .col-right .idx-diamond,
+      .col-right .wall-earphones {
         display: none;
       }
 
@@ -5773,7 +6003,7 @@
             </dl>
           </div>
 
-          <!-- X / Discord 独立リンクカード -->
+          <!-- X / Discord / Steam 独立リンクカード -->
           <div class="left-sns-row reveal" style="--d: 0.38s;">
             <a href="https://x.com/5Gkyu" target="_blank" rel="noopener noreferrer"
               class="left-sns-card left-sns-card--x" aria-label="X (@5Gkyu) を開く">
@@ -5791,6 +6021,15 @@
                 <span class="left-sns-handle">topyoutuber</span>
               </span>
               <img class="left-sns-ico" src="./image/discord.png" alt="Discord" decoding="async" draggable="false">
+            </a>
+
+            <a href="https://steamcommunity.com/profiles/76561199526986554/" target="_blank" rel="noopener noreferrer"
+              class="left-sns-card left-sns-card--steam" id="left-steam-card" aria-label="Steam (QueenKyu) を開く">
+              <img class="left-sns-ico" src="./image/steam.png" alt="Steam" decoding="async" draggable="false">
+              <span class="left-sns-meta">
+                <span class="left-sns-label">STEAM</span>
+                <span class="left-sns-handle">QueenKyu</span>
+              </span>
             </a>
           </div>
         </div>
@@ -5911,7 +6150,7 @@
               <button type="button" class="folio-tab" role="tab" aria-selected="true" data-folio-tab="about"
                 style="--tab-clr: var(--mustard);">
                 <span>ABOUT</span>
-                <span class="folio-tab-jp">サイト案内</span>
+                <span class="folio-tab-jp">このサイトについて</span>
               </button>
               <button type="button" class="folio-tab" role="tab" aria-selected="false" data-folio-tab="game"
                 style="--tab-clr: var(--peach);">
@@ -6022,13 +6261,58 @@
           </div>
         </div>
 
-        <a href="#archive" class="archive-all reveal" id="archive-all-link" data-preview="archive"
-          data-section-dive="archive" style="--d: 0.5s;">
-          <span>Archive — 制作物一覧</span>
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" />
-          </svg>
-        </a>
+        <div class="col-right-wall reveal" style="--d: 0.55s;">
+          <div class="wall-earphones" aria-hidden="true">
+            <svg class="wall-earphones-svg" viewBox="0 0 110 106" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse class="fill-ink" cx="55" cy="18.5" rx="6.5" ry="2.2" opacity="0.1" />
+              <circle class="fill-paper" cx="55" cy="14" r="6.5" stroke-width="1.2" />
+              <circle class="line-ink" cx="55" cy="14" r="3.2" stroke-width="0.8" opacity="0.45" />
+
+              <g class="earphones-swing">
+                <path class="line-ink" d="M 52 13 C 46 11, 41 26, 36 46" stroke-width="1.3" />
+                <path class="line-ink" d="M 54 12 C 48 11, 46 32, 47 58" stroke-width="1.3" />
+                <path class="line-ink" d="M 58 13 C 65 13, 68 34, 67 60 C 66 74, 71 84, 76 88" stroke-width="1.3" />
+
+                <g transform="translate(67, 42) rotate(3)">
+                  <rect class="fill-paper" x="-2.4" y="-6" width="4.8" height="12" rx="1.6" stroke-width="1.1" />
+                  <line class="line-ink" x1="-1.2" y1="-2.5" x2="1.2" y2="-2.5" stroke-width="0.8" />
+                  <line class="line-ink" x1="-1.2" y1="2.5" x2="1.2" y2="2.5" stroke-width="0.8" />
+                </g>
+
+                <g transform="translate(36, 46) rotate(14)">
+                  <rect class="fill-ink" x="-1.4" y="0" width="2.8" height="4" rx="0.8" />
+                  <rect class="fill-paper" x="-4" y="3.5" width="8" height="9" rx="2.4" stroke-width="1.2" />
+                  <circle class="fill-accent" cx="0" cy="7.5" r="2" stroke-width="0.9" />
+                  <ellipse class="fill-cream" cx="-5.8" cy="8" rx="2.6" ry="3.4" stroke-width="1.1" />
+                </g>
+
+                <g transform="translate(47, 58) rotate(-12)">
+                  <rect class="fill-ink" x="-1.4" y="0" width="2.8" height="4" rx="0.8" />
+                  <rect class="fill-paper" x="-4" y="3.5" width="8" height="9" rx="2.4" stroke-width="1.2" />
+                  <circle class="fill-accent" cx="0" cy="7.5" r="2" stroke-width="0.9" />
+                  <ellipse class="fill-cream" cx="5.8" cy="8" rx="2.6" ry="3.4" stroke-width="1.1" />
+                </g>
+
+                <g transform="translate(76, 88) rotate(-32)">
+                  <rect class="fill-paper" x="-2.6" y="-2" width="5.2" height="8.5" rx="1.2" stroke-width="1.1" />
+                  <rect class="fill-cream" x="-1.1" y="6.5" width="2.2" height="9" rx="0.7" stroke-width="1" />
+                  <line class="line-ink" x1="-1.1" y1="9.8" x2="1.1" y2="9.8" stroke-width="0.85" />
+                  <line class="line-ink" x1="-1.1" y1="12.5" x2="1.1" y2="12.5" stroke-width="0.85" />
+                </g>
+              </g>
+
+              <circle class="fill-cream" cx="55" cy="15.5" r="2.8" stroke-width="1.2" />
+              <circle class="fill-ink" cx="55" cy="15.5" r="0.9" />
+            </svg>
+          </div>
+          <div class="wall-video-frame" id="wall-video-frame">
+            <iframe id="wall-yt-player" width="560" height="315"
+              src="https://www.youtube.com/embed/VzyRFyPadiw?autoplay=1&mute=1&loop=1&playlist=VzyRFyPadiw&playsinline=1&controls=0&enablejsapi=1&rel=0"
+              title="YouTube video player" frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+          </div>
+        </div>
 
         <div class="idx-diamond" id="idx-diamond" data-mode="idle" aria-hidden="true">
           <svg viewBox="-80 -80 160 160">
@@ -6675,7 +6959,7 @@
       }
 
       const CAT_META = {
-        about: { badge: 'ABOUT', heading: 'Halcyon ── サイト案内', accent: 'var(--mustard)', label: 'ABOUT' },
+        about: { badge: 'ABOUT', heading: 'このサイトについて', accent: 'var(--mustard)', label: 'ABOUT' },
         game: { badge: 'GAME', heading: 'ゲーム記録', accent: 'var(--peach)', label: 'GAME' },
         policy: { badge: 'POLICY & CREDITS', heading: 'ポリシー・クレジット', accent: 'var(--sage)', label: 'POLICY & CREDITS' }
       };
@@ -6766,129 +7050,6 @@
         }
       };
 
-      const FALLBACK_SECTIONS = {
-        app: [
-          {
-            id: 'media-tools',
-            heading: 'メディア・音声ツール',
-            items: [
-              { title: '動画音声抽出・MP3変換', tag: 'メディアツール', href: '/archive/app/video-to-audio/', description: '動画から音声をブラウザ上で安全に抽出・MP3（最高320kbps）やWAVに変換。アーティスト名・年・ジャケット画像の設定に対応。' },
-              { title: '楽曲タグ・メタデータ編集', tag: 'メディアツール', href: '/archive/app/audio-tag-editor/', description: '音声ファイル（MP3/FLAC/WAV/M4A）の曲名・アーティスト・アルバム・ジャケット画像をブラウザ上で直接編集・保存。' }
-            ]
-          },
-          {
-            id: 'image-tools',
-            heading: '画像ツール',
-            items: [
-              { title: '画像コラージュ作成', tag: '画像ツール', href: '/archive/app/collage-maker/', description: '複数の画像を一枚に織り上げるコラージュ作成ツール。' },
-              { title: '画像変換・圧縮ツール', tag: '画像ツール', href: '/archive/app/image-compression/', description: 'ブラウザ上で画像をリサイズ・圧縮し、軽量化やフォーマット変換ができるツールです。JPEG / PNG / WebP に対応。' },
-              { title: '画像→PDF変換', tag: '画像ツール', href: '/archive/app/image-pdf/', description: '複数の画像を選択して1つのPDFにまとめます。JPEG・PNG・WebP対応。' },
-              { title: '画像分割ツール', tag: '画像ツール', href: '/archive/app/image-splitter/', description: '1枚の画像を均等なサイズ（正方形・長方形）に分割して一括保存できるツールです。' },
-              { title: 'OGP画像トリミング', tag: '画像ツール', href: '/archive/app/ogp-cropper/', description: 'SNSやブログに最適なOGPアイキャッチサイズ（1200×630 / 1.91:1等）へ簡単トリミング・編集できるツールです。' }
-            ]
-          },
-          {
-            id: 'dev-tools',
-            heading: '開発ツール',
-            items: [
-              { title: 'QRコード作成＆読み取りスタジオ', tag: 'Webツール', href: '/archive/app/qr-code/', description: 'URLからデザインQRコードを生成（色・ドット形状・中央ロゴ対応）。さらに画像ドロップやカメラからのQRコード逆変換（読み取り）にも対応。' },
-              { title: 'Markdown Previewer', tag: '開発ツール', href: '/archive/app/markdown-preview/', description: 'ブラウザ上で動作する軽量なMarkdownプレビューツール。GitHub風デザインの切り替え機能付き。' },
-              { title: 'Xplore', tag: '開発ツール', href: 'https://5gkyu.github.io/Xplore/', description: '会話や思考を探索的にたどれる Web ツール。' },
-              { title: 'リダイレクトページ作成', tag: '開発ツール', href: '/archive/app/redirect-gen/', description: 'URLを入力するだけでリダイレクトページHTMLを自動生成。シームレス・ボタン・カウントダウンの3タイプに対応。' },
-              { title: 'カラー名検索', tag: '開発ツール', href: '/archive/app/color/', description: 'カラーコードに近い色の「日本語名」を検索。Webデザインやイラスト制作に。' }
-            ]
-          },
-          {
-            id: 'x-tools',
-            heading: 'Xツール',
-            items: [
-              { title: 'X Intentリンク作成', tag: 'Xツール', href: '/archive/app/x/intent/', description: '事前入力テキストのIntentリンクを作成します。Xの重み付き文字数（日本語・URL）表示に対応。' },
-              { title: 'X DMリンク作成', tag: 'Xツール', href: '/archive/app/x/dm/', description: '相手の数値IDを指定して、XのDM作成リンクを生成します。' },
-              { title: 'X動画保存ツール', tag: 'Xツール', href: '/app/x/x-video/', description: 'X（旧Twitter）の動画やGIFを高画質MP4として直接保存・ダウンロードします。video/1形式にも対応。' }
-            ]
-          }
-        ],
-        play: [
-          {
-            id: 'original-puzzles',
-            heading: 'オリジナルパズル・ゲーム',
-            items: [
-              { title: 'TRIPHASE ── 三相共鳴パズル', tag: 'ロジックパズル', href: '/archive/play/triphase/', description: '直交(+)と斜交(×)の2種類の波紋を連鎖させ、すべてのタイルを静寂へ鎮める非可換論理パズル。全20ステージ・最短手数ソルバー・盤面エディタ搭載。' }
-            ]
-          },
-          {
-            id: 'brawl-stars',
-            heading: 'ブロスタ',
-            items: [
-              { title: 'ブロスタのプレイヤータグとチームコードの仕組み', tag: 'ブロスタ・解説', href: '/archive/play/BrawlStars/tag-and-teamcode/', image: '/icon/page-grid-icon/Brawl.png', description: 'プレイヤータグ（14進数）とチームコード（31進数）から内部ID・サーバー番号を読み解く解説記事。実際にタグを解析できる計算ツールも掲載。' },
-              { title: 'ブロスタ 作戦盤 (Tactics Board)', tag: 'ブロスタ・作戦盤', href: '/archive/play/BrawlStars/tactics-board/', image: '/icon/page-grid-icon/BanPic-Brawl.png', description: 'マップ上にキャラカードやピンをドラッグ＆ドロップして配置し、手描きペンや矢印で戦術・動線を組み立てられる作戦ボード。' },
-              { title: 'ブロスタ キャラクター評価 (Firebase版)', tag: 'ブロスタ', href: '/archive/play/BrawlStars/brawl-firebase/', image: '/icon/page-grid-icon/Brawl.png', description: 'キャラ別の強さ・難易度・おすすめビルドをFirebase Realtime Database連携でリアルタイム管理・一覧表示。' },
-              { title: 'BanPic-Brawl', tag: 'ブロスタ', href: '/archive/play/BrawlStars/BanPic-Brawl/', image: '/icon/page-grid-icon/BanPic-Brawl.png', description: 'ブロスタのBan/Pickツールです。' },
-              { title: '15パズル 解法ツール', tag: 'ブロスタ・パズル', href: '/archive/play/BrawlStars/slide-puzzle/', image: '/icon/page-grid-icon/slide.png', description: '手元の15パズルの配置を入力すると、解法手順を自動で算出してステップ再生で確認できます。' }
-            ]
-          },
-          {
-            id: 'pjsekai',
-            heading: 'プロジェクトセカイ',
-            items: [
-              { title: 'マイセカイ 必要素材量計算', tag: 'プロジェクトセカイ', href: '/archive/play/pjsekai/mysekai/', image: '/icon/page-grid-icon/pjsekai-mysekai.png', description: '現在のゲートレベルから目標レベル（Lv70まで）に必要な素材量を自動計算。想いのメモリアやレア素材も一括算出。' }
-            ]
-          }
-        ],
-        note: [
-          {
-            id: 'thought',
-            heading: '思索・心理',
-            items: [
-              { title: 'ヤマアラシのジレンマ', href: '/archive/note/thought/hedgehog-dilemma/', description: '近づくと傷つけ合い、遠ざかると寂しい。ショーペンハウアーの寓話を手がかりに、人間関係における距離感の本質を考察します。', tags: ['心理学', '人間関係'] },
-              { title: '騒音の中であなたの声だけ聞こえる ── カクテルパーティー効果', href: '/archive/note/thought/cocktail-party/', description: '大勢の声が飛び交う中で、自分の名前だけがふと耳に届く。情報過多な世界で「必要なものだけを拾う」脳の防衛術を考察します。', tags: ['心理学', '脳科学'] },
-              { title: '終わり良ければすべて良し、は本当 ── ピーク・エンドの法則', href: '/archive/note/thought/peak-end/', description: '人は経験を「一番感情が動いた瞬間（ピーク）」と「終わった時（エンド）」の記憶だけで判断する。', tags: ['心理学', '行動経済学'] },
-              { title: 'やる気は『やってから』ついてくる ── 「作業興奮」', href: '/archive/note/thought/sakugyo-kofun/', description: '動けない自分を責めず、「とりあえず5分だけ」で脳をだます。クレペリンが発見した「作業興奮」のしくみ。', tags: ['脳科学', '習慣'] }
-            ]
-          },
-          {
-            id: 'culture',
-            heading: '文化・ゲーム',
-            items: [
-              { title: '同じ「射程10.0」なのに届く距離が違う理由', href: '/archive/note/culture/brawl-range-paradox/', image: '/icon/page-grid-icon/Brawl.png', description: 'カタログ射程10.0のエリザベスとビーでなぜ届く距離が違うのか。1マスの規格と弾の太さ・エイム角度の幾何学から解明。', tags: ['ブロスタ', 'ゲームデザイン'] },
-              { title: '画面の向こうのあなたへ ── 第四の壁と繋がりの魔法', href: '/archive/note/culture/fourth-wall/', description: '舞台と客席を隔てる見えない壁「第四の壁」。キャラクターが越えて語りかけてくる瞬間なぜ心が動くのかを考察します。', tags: ['フィクション', 'メタ構造'] },
-              { title: '機械が歌うということ ── 私がボカロ曲に求める4つの基準', href: '/archive/note/culture/vocaloid/', description: '音・詞・声・映像。好きなボカロ曲には「これでなければならなかった」という感覚が宿っている。', tags: ['音楽', 'ボーカロイド'] }
-            ]
-          },
-          {
-            id: 'tech',
-            heading: '技術・ガイド',
-            items: [
-              { title: 'QRコード完全解剖 ── なぜ中央にロゴがあっても読み取れるのか？', href: '/archive/note/tech/qr-code/', description: '1994年の誕生秘話から3つの目玉の幾何学、リード・ソロモン符号による誤り訂正まで徹底解剖。', tags: ['QRコード', '技術解説'] },
-              { title: 'Git 超入門ノート ── 4つの「場所」と基本コマンド', href: '/archive/note/tech/git-guide/', description: 'ファイルが今どこにあるかという4つの場所（状態）さえ分かれば、Gitは怖くない。', tags: ['Git', '入門ガイド'] }
-            ]
-          }
-        ],
-        other: [
-          {
-            id: 'media-art',
-            heading: 'メディアアート',
-            items: [
-              { title: 'MIDI ピアノロールプレイヤー', tag: 'メディアアート', href: '/archive/other/midi-player/', description: '手持ちのMIDIファイルを読み込み、88鍵盤パーティクルと9種類のシンセ音色で再生できます。' },
-              { title: 'ラグトレイン', tag: 'メディアアート', href: '/archive/other/lagtrain/', image: '/icon/page-grid-icon/lagt.png', description: 'ラグトレインのドット粒子アニメーションとMIDI再生。' }
-            ]
-          },
-          {
-            id: 'browser-tools',
-            heading: 'ブラウザツール',
-            items: [
-              { title: 'ブックマークレット集', tag: 'ブラウザツール', href: '/archive/other/booklet/', description: 'ブラウザのブックマークに登録してワンタップで実行できる便利な小さなJavaScriptスクリプト集。' }
-            ]
-          },
-          {
-            id: 'components-gallery',
-            heading: 'コンポーネントデモ',
-            items: [
-              { title: 'Halcyon Component Gallery', tag: 'コンポーネント', href: '/archive/other/halcyon-ui-design/', image: '/icon/page-grid-icon/Components.png', description: 'デザイントークン・カラーパレット・レイアウト・タイポグラフィーのリファレンス。' }
-            ]
-          }
-        ]
-      };
 
       const sectionPortalEl = document.getElementById('section-portal');
       const spBackBtn = document.getElementById('sp-back-btn');
@@ -6911,7 +7072,7 @@
           if (d && d[k] && Array.isArray(d[k].sections) && d[k].sections.length) {
             return d[k].sections;
           }
-          return FALLBACK_SECTIONS[k] || [];
+          return [];
         };
         if (key === 'archive') {
           return [].concat(pick('app'), pick('play'), pick('other'));
@@ -7162,78 +7323,109 @@
 
         if (tabKey === 'about') {
           const pools = collectAllWorks();
-          const appCnt = pools.app ? pools.app.length : 0;
-          const playCnt = pools.play ? pools.play.length : 0;
-          const otherCnt = pools.other ? pools.other.length : 0;
-          const totalCnt = pools.all ? pools.all.length : 0;
-
           const extSvg = '<svg class="gm-ext-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>';
-          const appSvg = '<svg class="ab-genre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>';
-          const playSvg = '<svg class="ab-genre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><rect x="2" y="7" width="20" height="11" rx="4"/><line x1="7" y1="12.5" x2="10" y2="12.5"/><line x1="8.5" y1="11" x2="8.5" y2="14"/><circle cx="15.5" cy="11.5" r="0.8" fill="currentColor"/><circle cx="17.5" cy="13.5" r="0.8" fill="currentColor"/></svg>';
-          const otherSvg = '<svg class="ab-genre-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5L12 3z"/></svg>';
 
-          const cover = document.createElement('section');
-          cover.className = 'ab-cover';
-          cover.innerHTML =
-            '<div class="ab-cover-visual">' +
-            '  <img class="ab-cover-bg" src="./icon/ogp.png" alt="Halcyon 星空ビジュアル">' +
-            '  <div class="ab-cover-scrim" aria-hidden="true"></div>' +
-            '  <div class="ab-cover-overlay">' +
-            '    <div class="ab-cover-top">' +
-            '      <span class="ab-cover-kicker">5GKYU\'S PERSONAL ATELIER</span>' +
-            '      <img class="ab-cover-compass" src="./icon/hl-logo-6A7963.png" alt="" onerror="this.style.display=\'none\'">' +
-            '    </div>' +
-            '    <div class="ab-cover-title-row">' +
-            '      <div>' +
-            '        <div class="ab-cover-brand">Halcyon</div>' +
-            '        <div class="ab-cover-sub">Webツール・ゲーム攻略・実験をまとめた個人ポータル</div>' +
-            '      </div>' +
-            '      <div class="ab-cover-avatars" aria-hidden="true">' +
-            '        <img class="ab-avatar" src="./icon/android-chrome-192x192.png" alt="ふうか">' +
-            '        <img class="ab-avatar" src="./image/kyu.png" alt="5Gkyu">' +
-            '      </div>' +
-            '    </div>' +
+          const frontis = document.createElement('div');
+          frontis.className = 'ab-frontis';
+
+          const hero = document.createElement('section');
+          hero.className = 'ab-hero-stage';
+          hero.innerHTML =
+            '<figure class="ab-polaroid">' +
+            '  <span class="ab-polaroid-tape" aria-hidden="true"></span>' +
+            '  <div class="ab-polaroid-frame">' +
+            '    <img src="./icon/ogp.png" alt="Halcyon ビジュアル">' +
             '  </div>' +
-            '</div>' +
-            '<div class="ab-cover-body">' +
-            '  <div class="ab-intro-row">' +
-            '    <p class="ab-intro-text">ブラウザだけで動く便利な Web アプリ、ゲーム攻略支援ツール、実験的な制作物を 1 つの机に集めた個人サイトです。下のカードや右側の INDEX から各ジャンルの本棚を開けます。</p>' +
-            '    <div class="ab-stat-badges">' +
-            '      <div class="ab-stat-pill"><span class="ab-stat-num">' + totalCnt + '</span><span class="ab-stat-lbl">WORKS</span></div>' +
-            '      <div class="ab-stat-pill"><span class="ab-stat-num">03</span><span class="ab-stat-lbl">GENRES</span></div>' +
+            '  <figcaption class="ab-polaroid-cap"><span>5gkyu.github.io</span><span>2026</span></figcaption>' +
+            '</figure>' +
+            '<div class="ab-hero-copy">' +
+            '  <p class="ab-lead">作ったツールやゲームの記録を置いておく場所です。<br>コンテンツは不定期で追加・更新しています。</p>' +
+            '  <ul class="ab-facts">' +
+            '    <li>基本はブラウザだけで動きます（登録・インストール不要）</li>' +
+            '    <li><span class="ab-fact-pc">すべての制作物は、右側の INDEX 欄や下の Archive から開けます</span><span class="ab-fact-sp">すべての制作物は、下の Archive や INDEX 欄から開けます</span></li>' +
+            '  </ul>' +
+            '  <div class="ab-byline">' +
+            '    <div class="ab-byline-avatars" aria-hidden="true">' +
+            '      <img class="ab-avatar" src="./icon/android-chrome-192x192.png" alt="ふうか">' +
+            '      <img class="ab-avatar" src="./image/kyu.png" alt="5Gkyu">' +
             '    </div>' +
-            '  </div>' +
-            '  <div class="ab-genre-grid">' +
-            '    <button type="button" class="ab-genre-btn" data-about-dive="app">' +
-            '      <div class="ab-genre-head"><span class="board-box-tag" style="--bx-clr:var(--sage)">01 // APP</span>' + extSvg + '</div>' +
-            '      <div class="ab-genre-icon-row">' + appSvg + '<span class="ab-genre-name">Webアプリ</span></div>' +
-            '      <div class="ab-genre-desc">画像圧縮・PDF変換・音声抽出・QR作成などをブラウザ内で完結。</div>' +
-            '      <div class="ab-genre-foot">' + appCnt + ' ITEMS — OPEN SHELF</div>' +
-            '    </button>' +
-            '    <button type="button" class="ab-genre-btn" data-about-dive="play">' +
-            '      <div class="ab-genre-head"><span class="board-box-tag" style="--bx-clr:var(--peach)">02 // PLAY</span>' + extSvg + '</div>' +
-            '      <div class="ab-genre-icon-row">' + playSvg + '<span class="ab-genre-name">ゲーム攻略</span></div>' +
-            '      <div class="ab-genre-desc">ブロスタのタグ解析や編成ボード、プロセカ素材計算やミニゲーム。</div>' +
-            '      <div class="ab-genre-foot">' + playCnt + ' ITEMS — OPEN SHELF</div>' +
-            '    </button>' +
-            '    <button type="button" class="ab-genre-btn" data-about-dive="other">' +
-            '      <div class="ab-genre-head"><span class="board-box-tag" style="--bx-clr:var(--blue)">03 // OTHER</span>' + extSvg + '</div>' +
-            '      <div class="ab-genre-icon-row">' + otherSvg + '<span class="ab-genre-name">実験・展示</span></div>' +
-            '      <div class="ab-genre-desc">独自UIコンポーネントや音楽ステージ、ブックレット型の制作物。</div>' +
-            '      <div class="ab-genre-foot">' + otherCnt + ' ITEMS — OPEN SHELF</div>' +
-            '    </button>' +
+            '    <span class="ab-byline-text">5Gkyu / QueenKyu</span>' +
             '  </div>' +
             '</div>';
 
-          cover.querySelectorAll('[data-about-dive]').forEach(function (btn) {
-            btn.addEventListener('click', function () {
-              const target = btn.getAttribute('data-about-dive');
-              const idxLink = document.querySelector('.idx-link[data-section-dive="' + target + '"]');
-              if (idxLink) idxLink.click();
-            });
-          });
-          pane.appendChild(cover);
+          const picksWrap = document.createElement('section');
+          picksWrap.className = 'ab-picks-wrap';
 
+          const picksHead = document.createElement('div');
+          picksHead.className = 'ab-picks-head';
+          const picksLbl = document.createElement('span');
+          picksLbl.className = 'ab-picks-label';
+          picksLbl.textContent = 'PICK UP';
+          picksHead.append(picksLbl);
+
+          const picksGrid = document.createElement('div');
+          picksGrid.className = 'ab-picks-grid';
+
+          const allItems = pools.all || [];
+          const findPick = function (pred) {
+            return allItems.find(pred);
+          };
+          const pickDefs = [
+            { item: findPick(function (it) { return it.href.indexOf('audio-tag-editor') !== -1; }), clr: 'var(--sage)', cat: 'APP', desc: '音声ファイルの曲名・アーティスト・ジャケット画像を編集。' },
+            { item: findPick(function (it) { return it.href.indexOf('mysekai') !== -1; }), clr: 'var(--peach)', cat: 'PLAY', desc: 'ゲートレベルに応じた必要素材量やレア素材を自動計算。' },
+            { item: findPick(function (it) { return it.href.indexOf('Xplore') !== -1; }), clr: 'var(--sage)', cat: 'APP', desc: '期間やアカウントを指定してXの高度な検索コマンドを作成。' },
+            { item: findPick(function (it) { return it.href.indexOf('halcyon') !== -1 || (it.title && it.title.indexOf('Component Gallery') !== -1); }), clr: 'var(--blue)', cat: 'OTHER', desc: 'サイト内のUI部品やカラー・レイアウトのリファレンス集。' }
+          ];
+          const pickCandidates = pickDefs.filter(function (entry) { return Boolean(entry.item); });
+
+          pickCandidates.forEach(function (entry) {
+            const it = entry.item;
+            const a = document.createElement('a');
+            a.className = 'ab-pick-card';
+            a.href = it.href;
+            a.style.setProperty('--pk-clr', entry.clr);
+            if (/^https?:\/\//i.test(it.href)) {
+              a.target = '_blank';
+              a.rel = 'noopener noreferrer';
+            }
+
+            const top = document.createElement('div');
+            top.className = 'ab-pick-top';
+            const tag = document.createElement('span');
+            tag.className = 'ab-pick-tag';
+            tag.textContent = entry.cat;
+            top.appendChild(tag);
+            top.insertAdjacentHTML('beforeend', extSvg);
+
+            const title = document.createElement('div');
+            title.className = 'ab-pick-title';
+            title.textContent = it.title || '';
+
+            const desc = document.createElement('div');
+            desc.className = 'ab-pick-desc';
+            desc.textContent = entry.desc || it.description || '';
+
+            a.append(top, title, desc);
+            picksGrid.appendChild(a);
+          });
+
+          const totalCnt = (pools.all && pools.all.length) || 0;
+          const archiveBtn = document.createElement('a');
+          archiveBtn.href = '#archive';
+          archiveBtn.className = 'ab-archive-bar';
+          archiveBtn.id = 'archive-all-link';
+          archiveBtn.setAttribute('data-preview', 'archive');
+          archiveBtn.setAttribute('data-section-dive', 'archive');
+          archiveBtn.innerHTML =
+            '<span class="ab-archive-bar-main">' +
+            '  <span class="ab-archive-bar-title">Archive — 制作物一覧</span>' +
+            '  <span class="ab-archive-bar-sub">' + totalCnt + ' WORKS</span>' +
+            '</span>' +
+            '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z" /></svg>';
+
+          picksWrap.append(picksHead, picksGrid);
+          frontis.append(hero, archiveBtn, picksWrap);
+          pane.appendChild(frontis);
           return pane;
         }
 
@@ -8173,6 +8365,63 @@
           anim.onfinish = function () { sp.remove(); };
         }, { passive: true });
       }
+    })();
+  </script>
+  <script>
+    // 右カラムのYouTube埋め込み動画の自動再生・ループ・エラー時フォールバックを制御
+    (function () {
+      const frame = document.getElementById('wall-video-frame');
+      const iframe = document.getElementById('wall-yt-player');
+      if (!frame || !iframe) return;
+
+      function showFallback() {
+        if (frame.querySelector('.wall-video-fallback')) return;
+        iframe.style.display = 'none';
+        const link = document.createElement('a');
+        link.className = 'wall-video-fallback';
+        link.href = 'https://www.youtube.com/watch?v=VzyRFyPadiw';
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'YouTubeで開く';
+        frame.appendChild(link);
+      }
+
+      // file:// 環境ではYouTube埋め込みがブロックされるためサムネイルリンクへ切り替え
+      if (window.location.protocol === 'file:') {
+        showFallback();
+        return;
+      }
+
+      const prevReady = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function () {
+        if (typeof prevReady === 'function') prevReady();
+        if (!window.YT || !window.YT.Player) return;
+        new window.YT.Player('wall-yt-player', {
+          events: {
+            onReady: function (e) {
+              try {
+                e.target.mute();
+                e.target.playVideo();
+              } catch (_) {}
+            },
+            onStateChange: function (e) {
+              if (e.data === window.YT.PlayerState.ENDED) {
+                try {
+                  e.target.playVideo();
+                } catch (_) {}
+              }
+            },
+            onError: function () {
+              showFallback();
+            }
+          }
+        });
+      };
+
+      const ytScript = document.createElement('script');
+      ytScript.src = 'https://www.youtube.com/iframe_api';
+      ytScript.async = true;
+      document.head.appendChild(ytScript);
     })();
   </script>
   <script src="./components/src/extensions/hl-view-counter.js" defer></script>

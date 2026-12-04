@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ボカロプレイリスト相互変換（YouTube ⇔ niconico） | Halcyon - 5Gkyu</title>
+
+  <meta name="description" content="VocaDB APIを利用して、YouTubeの再生リストとniconicoのマイリストを相互変換できるツール。抽出・自動追加用ブックマークレット付き。">
+  <link rel="canonical" href="https://5gkyu.github.io/archive/app/vocaloid-playlist-converter/">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="https://5gkyu.github.io/icon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://5gkyu.github.io/icon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://5gkyu.github.io/icon/favicon-16x16.png">
+  <link rel="manifest" href="https://5gkyu.github.io/icon/site.webmanifest">
+
+  <meta property="og:title" content="ボカロプレイリスト相互変換（YouTube ⇔ niconico） | Halcyon - 5Gkyu">
+  <meta property="og:description" content="VocaDB経由でYouTube再生リストとniconicoマイリストを相互変換するWebツール＆専用ブックマークレット。">
+  <meta property="og:image" content="https://5gkyu.github.io/icon/ogp.png">
+  <meta property="og:url" content="https://5gkyu.github.io/archive/app/vocaloid-playlist-converter/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Halcyon">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#FBF6EA">
+
+  <style id="fouc-prevent">
+    body {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      background-color: #FBF6EA !important;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+  </style>
+
+  <style>
+    :root {
+      --vpc-accent: var(--clr-sage, #9AB08F);
+      --vpc-accent-dark: #556B4A;
+      --vpc-blue: var(--clr-dusty-blue, #92B5BC);
+      --vpc-peach: var(--clr-peach, #EEAFA1);
+      --vpc-brown: var(--clr-brown, #6A564A);
+    }
+
+    .vpc-section {
+      margin-top: 1.5rem;
+    }
+
+    .vpc-mode-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 0.85rem;
+      background: rgba(154, 176, 143, 0.1);
+      padding: 0.65rem 0.9rem;
+      border-radius: 10px;
+    }
+
+    .vpc-mode-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--vpc-accent-dark);
+    }
+
+    .vpc-select {
+      border: 1.5px solid rgba(154, 176, 143, 0.45);
+      background: #fff;
+      color: var(--vpc-brown);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.48rem 0.8rem;
+      border-radius: 8px;
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .vpc-select:focus {
+      border-color: var(--vpc-accent-dark);
+    }
+
+    .vpc-textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 0.9rem 1rem;
+      border: 1.5px solid rgba(154, 176, 143, 0.45);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--vpc-brown);
+      font-family: monospace, "Courier New", Courier;
+      font-size: 0.85rem;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .vpc-textarea:focus {
+      border-color: var(--vpc-accent-dark);
+    }
+
+    .vpc-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.75rem;
+    }
+
+    .vpc-toolbar-left,
+    .vpc-toolbar-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .vpc-count-pill {
+      display: inline-block;
+      background: rgba(146, 181, 188, 0.18);
+      color: #4a7882;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+    }
+
+    .vpc-btn {
+      border: 1.5px solid rgba(154, 176, 143, 0.45);
+      background: #fff;
+      color: var(--vpc-brown);
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 0.55rem 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .vpc-btn:hover:not(:disabled) {
+      background: rgba(154, 176, 143, 0.12);
+      border-color: var(--vpc-accent-dark);
+    }
+
+    .vpc-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .vpc-btn-primary {
+      background: var(--vpc-accent-dark);
+      border-color: var(--vpc-accent-dark);
+      color: #fff;
+      padding: 0.65rem 1.4rem;
+      font-size: 0.92rem;
+    }
+
+    .vpc-btn-primary:hover:not(:disabled) {
+      background: #43563a;
+      border-color: #43563a;
+      color: #fff;
+    }
+
+    .vpc-btn-blue {
+      background: var(--vpc-blue);
+      border-color: var(--vpc-blue);
+      color: #fff;
+    }
+
+    .vpc-btn-blue:hover:not(:disabled) {
+      background: #779ea6;
+      border-color: #779ea6;
+      color: #fff;
+    }
+
+    .vpc-progress-wrap {
+      margin-top: 1.1rem;
+      background: rgba(154, 176, 143, 0.1);
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+    }
+
+    .vpc-progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(106, 86, 74, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 0.5rem;
+    }
+
+    .vpc-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: var(--vpc-accent-dark);
+      transition: width 0.2s ease;
+    }
+
+    .vpc-progress-text {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--vpc-accent-dark);
+    }
+
+    .vpc-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .vpc-stat-box {
+      background: #fff;
+      border: 1px solid rgba(154, 176, 143, 0.3);
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      text-align: center;
+    }
+
+    .vpc-stat-label {
+      font-size: 0.75rem;
+      color: rgba(106, 86, 74, 0.7);
+      margin-bottom: 0.2rem;
+    }
+
+    .vpc-stat-val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--vpc-brown);
+    }
+
+    .vpc-stat-val.is-ok {
+      color: var(--vpc-accent-dark);
+    }
+
+    .vpc-stat-val.is-warn {
+      color: #b85c4a;
+    }
+
+    .vpc-export-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .vpc-temp-list-box {
+      background: rgba(146, 181, 188, 0.12);
+      border: 1.5px solid rgba(146, 181, 188, 0.4);
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.2rem;
+    }
+
+    .vpc-temp-list-box h4 {
+      font-size: 0.92rem;
+      color: #3d6b75;
+      margin-bottom: 0.4rem;
+    }
+
+    .vpc-temp-list-box p {
+      font-size: 0.82rem;
+      color: var(--vpc-brown);
+      margin-bottom: 0.7rem;
+      line-height: 1.5;
+    }
+
+    .vpc-chunk-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .vpc-chunk-link {
+      display: inline-block;
+      background: #fff;
+      border: 1.5px solid var(--vpc-blue);
+      color: #3d6b75;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .vpc-chunk-link:hover {
+      background: var(--vpc-blue);
+      color: #fff;
+    }
+
+    .vpc-filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .vpc-filter-btn {
+      border: 1.5px solid rgba(154, 176, 143, 0.35);
+      background: #fff;
+      color: var(--vpc-brown);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.35rem 0.9rem;
+      border-radius: 20px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .vpc-filter-btn.is-active {
+      background: var(--vpc-blue);
+      border-color: var(--vpc-blue);
+      color: #fff;
+    }
+
+    .vpc-table-wrap {
+      overflow-x: auto;
+      border: 1px solid rgba(154, 176, 143, 0.3);
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    .vpc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    .vpc-table th,
+    .vpc-table td {
+      padding: 0.65rem 0.8rem;
+      border-bottom: 1px solid rgba(154, 176, 143, 0.2);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    .vpc-table th {
+      background: rgba(154, 176, 143, 0.12);
+      color: var(--vpc-accent-dark);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .vpc-table a {
+      color: #4a8490;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .vpc-table a:hover {
+      text-decoration: underline;
+    }
+
+    .mono-link {
+      font-family: monospace, "Courier New", Courier;
+      font-size: 0.82rem;
+    }
+
+    .muted-msg {
+      font-size: 0.78rem;
+      color: rgba(106, 86, 74, 0.65);
+    }
+
+    .vpc-badge {
+      display: inline-block;
+      padding: 0.2rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-ok {
+      background: rgba(154, 176, 143, 0.22);
+      color: #43563a;
+    }
+
+    .badge-warn {
+      background: rgba(238, 175, 161, 0.28);
+      color: #9c4a3a;
+    }
+
+    .badge-err {
+      background: rgba(106, 86, 74, 0.14);
+      color: #6A564A;
+    }
+
+    .vpc-bm-box {
+      background: rgba(154, 176, 143, 0.1);
+      border: 1.5px dashed var(--vpc-accent);
+      border-radius: 14px;
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .vpc-bm-drag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--vpc-accent-dark);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(85, 107, 74, 0.2);
+      cursor: grab;
+      align-self: flex-start;
+    }
+
+    .vpc-bm-drag:hover {
+      background: #43563a;
+    }
+
+    .vpc-bm-code {
+      width: 100%;
+      height: 84px;
+      padding: 0.7rem;
+      border: 1px solid rgba(154, 176, 143, 0.4);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--vpc-brown);
+      font-family: monospace, "Courier New", Courier;
+      font-size: 0.76rem;
+      resize: none;
+    }
+
+    .vpc-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--vpc-accent-dark);
+      color: #fff;
+      padding: 0.65rem 1.3rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 9999;
+    }
+
+    .vpc-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .vpc-toast.is-error {
+      background: #b84a39;
+    }
+
+    @media (max-width: 640px) {
+      .vpc-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <site-header site-name="App"></site-header>
+
+  <hl-layout cols="1">
+    <hl-breadcrumb
+      level1-name="Archive" level1-url="/archive/"
+      level2-name="App" level2-url="/archive/#app"
+      current="ボカロプレイリスト相互変換">
+    </hl-breadcrumb>
+
+    <page-title>ボカロプレイリスト相互変換（YouTube ⇔ niconico）</page-title>
+    <p class="hl-content-text">
+      VocaDB のデータベースを利用して、YouTube の再生リストと niconico のマイリストを相互に変換するツールです。
+      専用の連携ブックマークレットを使うと、リストからの曲ID抽出や、変換後のマイリスト・再生リストへの一括追加までスムーズに行えます。
+    </p>
+
+    <hl-alert type="info" style="margin-top: 1rem;">
+      楽曲データ提供: <a href="https://vocadb.net/" target="_blank" rel="noopener">VocaDB</a>（APIの利用ルール・レート制限に配慮し、1曲ずつ順番にウェイトを入れて取得しています）。
+    </hl-alert>
+
+    <!-- 1. 変換ツール本体 -->
+    <hl-card class="vpc-section">
+      <section-heading style="margin-top: 0;">1. リストを一括変換する</section-heading>
+
+      <div class="vpc-mode-row">
+        <label for="vpcTargetMode" class="vpc-mode-label">変換先（出力形式）</label>
+        <select id="vpcTargetMode" class="vpc-select">
+          <option value="auto">自動判別（YouTube ⇔ niconico 相互変換）</option>
+          <option value="yt">すべて YouTube に変換・統一</option>
+          <option value="nico">すべて niconico に変換・統一</option>
+        </select>
+      </div>
+
+      <textarea id="vpcInput" class="vpc-textarea" placeholder="ブックマークレットでコピーしたJSON、またはURL・動画ID（sm... / youtu.be/... 等・混在も可）を貼り付けてください。"></textarea>
+
+      <div class="vpc-toolbar">
+        <div class="vpc-toolbar-left">
+          <button type="button" id="btnPasteInput" class="vpc-btn">クリップボードから貼り付け</button>
+          <button type="button" id="btnLoadSample" class="vpc-btn">サンプル入力</button>
+          <button type="button" id="btnClearInput" class="vpc-btn">クリア</button>
+          <span id="vpcInputCount" class="vpc-count-pill">0 曲を認識</span>
+        </div>
+        <div class="vpc-toolbar-right">
+          <button type="button" id="btnPauseConvert" class="vpc-btn" disabled>一時停止</button>
+          <button type="button" id="btnCancelConvert" class="vpc-btn" disabled>中止</button>
+          <button type="button" id="btnStartConvert" class="vpc-btn vpc-btn-primary">VocaDBで変換する</button>
+        </div>
+      </div>
+
+      <div id="vpcProgressWrap" class="vpc-progress-wrap" hidden>
+        <div id="vpcProgressText" class="vpc-progress-text">準備中...</div>
+        <div class="vpc-progress-track">
+          <div id="vpcProgressBar" class="vpc-progress-bar"></div>
+        </div>
+      </div>
+    </hl-card>
+
+    <!-- 2. 変換結果 -->
+    <hl-card id="vpcResultSection" class="vpc-section" hidden>
+      <section-heading style="margin-top: 0;">2. 変換結果・書き出し</section-heading>
+
+      <div class="vpc-stats-grid">
+        <div class="vpc-stat-box">
+          <div class="vpc-stat-label">処理曲数</div>
+          <div id="statTotal" class="vpc-stat-val">0</div>
+        </div>
+        <div class="vpc-stat-box">
+          <div class="vpc-stat-label">変換成功</div>
+          <div id="statSuccess" class="vpc-stat-val is-ok">0</div>
+        </div>
+        <div class="vpc-stat-box">
+          <div class="vpc-stat-label">未登録・エラー</div>
+          <div id="statMissing" class="vpc-stat-val is-warn">0</div>
+        </div>
+      </div>
+
+      <div class="vpc-export-bar">
+        <select id="vpcExportFormat" class="vpc-select" aria-label="出力形式">
+          <option value="json">ブックマークレット用 JSON（コピー）</option>
+          <option value="urls">URL一覧（コピー）</option>
+          <option value="ids">動画ID一覧（コピー）</option>
+          <option value="md">Markdown形式（コピー）</option>
+          <option value="csv">CSVファイル（ダウンロード）</option>
+        </select>
+        <button type="button" id="btnExportUnified" class="vpc-btn vpc-btn-blue">結果を出力</button>
+      </div>
+
+      <div id="vpcYtTempListBox" class="vpc-temp-list-box" hidden>
+        <h4>YouTube 一時再生リスト URL（バックアップ用・50曲単位）</h4>
+        <p>
+          ブックマークレットでの再生リスト自動追加が環境によって動作しない場合は、以下のリンクから一時再生リストを開き、画面上の「再生リストに保存」からマイ再生リストへ保存できます。
+        </p>
+        <div id="vpcYtTempLinks" class="vpc-chunk-links"></div>
+      </div>
+
+      <div class="vpc-filter-bar">
+        <button type="button" class="vpc-filter-btn is-active" data-filter="all">すべて</button>
+        <button type="button" class="vpc-filter-btn" data-filter="success">成功のみ</button>
+        <button type="button" class="vpc-filter-btn" data-filter="missing">未登録・エラーのみ</button>
+      </div>
+
+      <div class="vpc-table-wrap">
+        <table class="vpc-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>曲名（VocaDB）</th>
+              <th>元のID</th>
+              <th>変換後のID</th>
+              <th>状態</th>
+            </tr>
+          </thead>
+          <tbody id="vpcResultBody"></tbody>
+        </table>
+      </div>
+    </hl-card>
+
+    <!-- 3. 専用ブックマークレット -->
+    <hl-card class="vpc-section">
+      <section-heading style="margin-top: 0;">3. 連携ブックマークレット</section-heading>
+      <p class="hl-content-text" style="margin-bottom: 1rem;">
+        YouTube の再生リスト、niconico のマイリスト、または Kiite のプレイリストページ上で実行することで、「曲IDの一括抽出」と「変換済みリストの一括追加」を1本のブックマークレットで行えます。
+      </p>
+
+      <div class="vpc-bm-box">
+        <a id="vpcBmDragLink" href="#" class="vpc-bm-drag">ボカロリスト相互変換 連携ツール</a>
+        <p class="hl-content-text" style="font-size: 0.84rem;">
+          上のボタンをブラウザのブックマークバーへドラッグ＆ドロップして登録してください。ドラッグできない場合は下のコードをコピーして手動でブックマークのURL欄に貼り付けてください。
+        </p>
+        <textarea id="vpcBmCodeArea" class="vpc-bm-code" readonly></textarea>
+        <div>
+          <button type="button" id="btnCopyBmCode" class="vpc-btn">ブックマークレットのコードをコピー</button>
+        </div>
+      </div>
+
+      <hl-alert type="warning" style="margin-top: 1rem;">
+        YouTube 再生リストへの自動追加機能は、YouTube 側の内部仕様（<code>edit_playlist</code>）を利用する実験的機能です。仕様変更やアカウント権限によって失敗する場合は、変換結果に表示される「YouTube 一時再生リスト URL」をご利用ください。
+      </hl-alert>
+    </hl-card>
+
+    <!-- 4. 使い方手順 -->
+    <hl-card class="vpc-section">
+      <section-heading style="margin-top: 0;">4. 使い方の流れ（ブックマークレットだけで完結）</section-heading>
+      <hl-step>
+        <hl-step-item num="1" title="元のリストを共通JSONに変換してコピー">
+          移行元のページ（YouTube の再生リスト、niconico のマイリスト、または Kiite のプレイリスト）を開き、ブックマークレットを実行して「自動取得＆VocaDB変換してコピー」を押します。YouTube と niconico 両方のIDを持つ共通JSONがコピーされます。
+        </hl-step-item>
+        <hl-step-item num="2" title="移行先のリストへそのまま貼り付けて追加">
+          移行先のページ（自分の niconico マイリスト、または YouTube 再生リスト）を開き、同じブックマークレットを実行して手順1の共通JSONを貼り付け、「このリストへ一括追加」を押します。（未登録曲の確認やCSV出力をしたい場合は上の変換ツールも使えます）
+        </hl-step-item>
+      </hl-step>
+    </hl-card>
+  </hl-layout>
+
+  <div id="vpcToast" class="vpc-toast" role="status" aria-live="polite"></div>
+
+  <site-footer copy="5Gkyu"></site-footer>
+  <script src="converter.js"></script>
+  <script src="/components/components.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>フォントプレビュー・比較ツール | Halcyon - 5Gkyu</title>
+  <meta name="description" content="ローカルフォントやWebフォントを読み込み、同じ文章を異なる書体で並列比較できるブラウザ完結のフォントプレビューツール。サイズ・太さ・行間・文字間の調整、日本語・英数字の比較、CSSコード出力に対応。">
+  <link rel="canonical" href="https://5gkyu.github.io/archive/app/font-preview/">
+
+  <link rel="apple-touch-icon" sizes="180x180" href="https://5gkyu.github.io/icon/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="https://5gkyu.github.io/icon/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="https://5gkyu.github.io/icon/favicon-16x16.png">
+  <link rel="manifest" href="https://5gkyu.github.io/icon/site.webmanifest">
+
+  <meta property="og:title" content="フォントプレビュー・比較ツール | Halcyon - 5Gkyu">
+  <meta property="og:description" content="ローカルフォントの読み込み、複数フォントの並列比較、サイズ・太さ・行間調整、CSSコード出力に対応したフォント比較ツール。">
+  <meta property="og:image" content="https://5gkyu.github.io/icon/ogp.png">
+  <meta property="og:url" content="https://5gkyu.github.io/archive/app/font-preview/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Halcyon">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <!-- FOUC防止スタイル -->
+  <style id="fouc-prevent">
+    body { opacity: 0 !important; visibility: hidden !important; background-color: #FBF6EA !important; }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  </style>
+
+  <!-- 比較用Webフォントプリセット -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Fraunces:opsz,wght@9..144,400..700&family=IBM+Plex+Mono:wght@400;600;700&family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Serif+JP:wght@400;600;700;900&family=Quicksand:wght@400;600;700&family=Zen+Maru+Gothic:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --clr-cream: #FBF6EA;
+      --clr-sage: #9AB08F;
+      --clr-peach: #EEAFA1;
+      --clr-dusty-blue: #92B5BC;
+      --clr-brown: #6A564A;
+    }
+
+    .fp-privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.28rem 0.78rem;
+      background: rgba(154, 176, 143, 0.14);
+      border: 1px solid var(--clr-sage);
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--clr-brown);
+      margin-bottom: 0.9rem;
+    }
+
+    /* 上部：フォント読み込み & 文章設定グリッド */
+    .fp-top-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 1.25rem;
+    }
+    @media (min-width: 900px) {
+      .fp-top-grid {
+        grid-template-columns: 1.05fr 1.25fr;
+        align-items: stretch;
+      }
+    }
+
+    .fp-panel-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--clr-brown);
+      margin-bottom: 0.8rem;
+    }
+    .fp-panel-title-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* フォントドロップゾーン */
+    .fp-dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      border: 2px dashed var(--clr-sage);
+      border-radius: 12px;
+      padding: 1.35rem 1rem;
+      text-align: center;
+      background: rgba(154, 176, 143, 0.06);
+      cursor: pointer;
+      transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .fp-dropzone:hover,
+    .fp-dropzone.is-dragover {
+      background: rgba(154, 176, 143, 0.15);
+      border-color: #7c9670;
+      transform: translateY(-1px);
+    }
+    .fp-dropzone-main {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--clr-brown);
+    }
+    .fp-dropzone-sub {
+      font-size: 0.76rem;
+      color: var(--clr-brown);
+      opacity: 0.75;
+    }
+
+    /* プリセット・OSフォント追加バー */
+    .fp-add-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.85rem;
+      align-items: center;
+    }
+    .fp-select,
+    .fp-input {
+      padding: 0.48rem 0.72rem;
+      border: 1.5px solid rgba(106, 86, 74, 0.22);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--clr-brown);
+      font-family: inherit;
+      font-size: 0.84rem;
+    }
+    .fp-select {
+      flex: 1;
+      min-width: 170px;
+    }
+    .fp-select:focus,
+    .fp-input:focus,
+    .fp-textarea:focus {
+      outline: none;
+      border-color: var(--clr-sage);
+      box-shadow: 0 0 0 3px rgba(154, 176, 143, 0.2);
+    }
+
+    .fp-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.38rem;
+      padding: 0.5rem 0.9rem;
+      border-radius: 8px;
+      border: 1.5px solid rgba(106, 86, 74, 0.22);
+      background: #ffffff;
+      color: var(--clr-brown);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .fp-btn:hover {
+      border-color: var(--clr-sage);
+      background: rgba(154, 176, 143, 0.12);
+    }
+    .fp-btn--primary {
+      background: var(--clr-sage);
+      border-color: var(--clr-sage);
+      color: #ffffff;
+    }
+    .fp-btn--primary:hover {
+      background: #849d78;
+      border-color: #849d78;
+    }
+    .fp-btn--sm {
+      padding: 0.34rem 0.65rem;
+      font-size: 0.76rem;
+      border-radius: 6px;
+    }
+    .fp-btn.is-active {
+      background: var(--clr-brown);
+      border-color: var(--clr-brown);
+      color: #FBF6EA;
+    }
+
+    /* テキスト入力とサンプルプリセット */
+    .fp-preset-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.38rem;
+      margin-bottom: 0.65rem;
+    }
+    .fp-textarea {
+      width: 100%;
+      min-height: 92px;
+      resize: vertical;
+      padding: 0.72rem 0.85rem;
+      border: 1.5px solid rgba(106, 86, 74, 0.22);
+      border-radius: 10px;
+      background: #ffffff;
+      color: var(--clr-brown);
+      font-family: inherit;
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* パラメータ調整バー */
+    .fp-controls-card {
+      margin-bottom: 1.25rem;
+    }
+    .fp-sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 1rem 1.25rem;
+    }
+    .fp-slider-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+    .fp-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--clr-brown);
+    }
+    .fp-slider-val {
+      font-family: monospace;
+      font-size: 0.82rem;
+      padding: 0.1rem 0.42rem;
+      border-radius: 5px;
+      background: rgba(106, 86, 74, 0.08);
+    }
+    .fp-range {
+      width: 100%;
+      accent-color: var(--clr-sage);
+      cursor: pointer;
+    }
+
+    /* 表示ツールバー（列数・日英比較・背景テーマ） */
+    .fp-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.8rem;
+      margin-top: 1rem;
+      padding-top: 0.9rem;
+      border-top: 1px dashed rgba(106, 86, 74, 0.2);
+    }
+    .fp-toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .fp-toolbar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--clr-brown);
+      opacity: 0.8;
+      margin-right: 0.15rem;
+    }
+
+    /* 並列比較グリッド */
+    .fp-compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .fp-compare-grid[data-cols="2"] {
+      grid-template-columns: 1fr;
+    }
+    .fp-compare-grid[data-cols="3"] {
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 768px) {
+      .fp-compare-grid[data-cols="2"] {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .fp-compare-grid[data-cols="3"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    /* 個別フォントカード */
+    .fp-font-card {
+      border: 1.5px solid rgba(106, 86, 74, 0.22);
+      border-radius: 14px;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .fp-font-card.is-selected {
+      border-color: var(--clr-sage);
+      box-shadow: 0 4px 14px rgba(154, 176, 143, 0.22);
+    }
+    .fp-font-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.65rem 0.9rem;
+      background: rgba(106, 86, 74, 0.04);
+      border-bottom: 1px solid rgba(106, 86, 74, 0.12);
+    }
+    .fp-font-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-width: 0;
+    }
+    .fp-font-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--clr-brown);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .fp-font-type {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: rgba(154, 176, 143, 0.2);
+      color: var(--clr-brown);
+    }
+    .fp-font-type--local {
+      background: rgba(238, 175, 161, 0.35);
+    }
+    .fp-font-type--os {
+      background: rgba(146, 181, 188, 0.3);
+    }
+    .fp-font-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+    .fp-icon-btn {
+      appearance: none;
+      border: 1px solid rgba(106, 86, 74, 0.18);
+      background: #ffffff;
+      color: var(--clr-brown);
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .fp-icon-btn:hover {
+      border-color: var(--clr-sage);
+      background: rgba(154, 176, 143, 0.14);
+    }
+    .fp-icon-btn--del:hover {
+      border-color: #c26464;
+      color: #c26464;
+      background: rgba(194, 100, 100, 0.08);
+    }
+
+    /* プレビュー本文エリア */
+    .fp-preview-stage {
+      padding: 1.15rem 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      overflow-wrap: anywhere;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .fp-compare-grid[data-theme="paper"] .fp-preview-stage {
+      background-color: #FBF6EA;
+      color: #3B302A;
+    }
+    .fp-compare-grid[data-theme="white"] .fp-preview-stage {
+      background-color: #FFFFFF;
+      color: #222222;
+    }
+    .fp-compare-grid[data-theme="dark"] .fp-preview-stage {
+      background-color: #1D1815;
+      color: #F2E8D5;
+    }
+
+    .fp-sample-block {
+      min-height: 2.2em;
+    }
+    .fp-sample-sub {
+      padding-top: 0.75rem;
+      border-top: 1px dashed rgba(106, 86, 74, 0.24);
+      font-size: 0.85em;
+    }
+    .fp-compare-grid[data-theme="dark"] .fp-sample-sub {
+      border-top-color: rgba(242, 232, 213, 0.22);
+    }
+    .fp-sample-tag {
+      display: block;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      opacity: 0.55;
+      margin-bottom: 0.25rem;
+      text-transform: uppercase;
+    }
+
+    /* CSSコード出力エリア */
+    .fp-css-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.75rem;
+    }
+    .fp-code-box {
+      position: relative;
+      background: #2b2320;
+      color: #FBF6EA;
+      border-radius: 10px;
+      padding: 1rem 1.1rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      white-space: pre;
+    }
+    .fp-copy-toast {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #5b7a4f;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .fp-copy-toast.is-show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <site-header site-name="フォントプレビュー・比較"></site-header>
+
+  <hl-layout cols="1" size="wide" class="fluffy-entry delay-1">
+    <div class="hl-layout-main">
+      <hl-breadcrumb
+        current="フォントプレビュー・比較"
+        level1-name="Archive" level1-url="/archive/"
+        level2-name="App" level2-url="/archive/app/">
+      </hl-breadcrumb>
+
+      <page-title>フォントプレビュー・比較ツール</page-title>
+
+      <div class="fp-privacy-badge">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        完全ブラウザ処理・ローカルフォントの外部送信なし
+      </div>
+
+      <p class="hl-content-text" style="margin-bottom: 1.25rem;">
+        お手元のフォントファイル（TTF / OTF / WOFF / WOFF2）やプリセット書体を読み込み、同じ文章を並べて見比べられます。サイズ・太さ・行間・文字間の調整や、日本語・英数字の比較、そのまま使えるCSSコードの出力に対応しています。
+      </p>
+
+      <!-- 上段：フォント追加 ＋ サンプル文章設定 -->
+      <div class="fp-top-grid">
+        <hl-card style="margin-bottom: 0;">
+          <div class="fp-panel-title">
+            <span class="fp-panel-title-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+              <span>フォントを追加</span>
+            </span>
+            <span id="fontCountBadge" style="font-size: 0.76rem; opacity: 0.75;">比較中: 0件</span>
+          </div>
+
+          <label class="fp-dropzone" id="fontDropzone" for="fontFileInput" tabindex="0">
+            <input type="file" id="fontFileInput" accept=".ttf,.otf,.woff,.woff2" multiple style="display: none;">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--clr-sage);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <div class="fp-dropzone-main">ローカルフォントをドロップ / 選択</div>
+            <div class="fp-dropzone-sub">TTF / OTF / WOFF / WOFF2（複数ファイル対応）</div>
+          </label>
+
+          <div class="fp-add-bar">
+            <select class="fp-select" id="presetFontSelect" aria-label="プリセットフォントを選択">
+              <option value="Zen Maru Gothic|web">Zen Maru Gothic（丸ゴシック）</option>
+              <option value="Noto Sans JP|web">Noto Sans JP（ゴシック）</option>
+              <option value="Noto Serif JP|web">Noto Serif JP（明朝）</option>
+              <option value="DotGothic16|web">DotGothic16（ドット）</option>
+              <option value="Quicksand|web">Quicksand（欧文丸ゴ）</option>
+              <option value="Fraunces|web">Fraunces（欧文セリフ）</option>
+              <option value="IBM Plex Mono|web">IBM Plex Mono（等幅）</option>
+              <option value="Yu Gothic|os">游ゴシック (システム)</option>
+              <option value="Yu Mincho|os">游明朝 (システム)</option>
+              <option value="Meiryo|os">メイリオ (システム)</option>
+            </select>
+            <button type="button" class="fp-btn fp-btn--primary" id="addPresetBtn">追加</button>
+            <button type="button" class="fp-btn" id="loadOsFontsBtn" style="display: none;" title="PCにインストール済みのフォント一覧を取得">OSフォント取得</button>
+          </div>
+          <div class="fp-add-bar" id="osFontBar" style="display: none;">
+            <select class="fp-select" id="osFontSelect" aria-label="OSフォントを選択"></select>
+            <button type="button" class="fp-btn" id="addOsFontBtn">OSフォントを追加</button>
+          </div>
+        </hl-card>
+
+        <hl-card style="margin-bottom: 0;">
+          <div class="fp-panel-title">
+            <span class="fp-panel-title-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+              <span>比較する文章</span>
+            </span>
+          </div>
+
+          <div class="fp-preset-tabs" id="samplePresets">
+            <button type="button" class="fp-btn fp-btn--sm is-active" data-sample="mix">日英ミックス</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-sample="ja-long">日本語長文</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-sample="en-num">英数字・判別(0O/1lI)</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-sample="ui">見出し・UI</button>
+          </div>
+
+          <textarea class="fp-textarea" id="previewTextInput" aria-label="プレビュー文章">あいうえお 漢字とカタカナ、0123456789 ABCabc
+朝の光が机に差し込む。Halcyon Design 2026</textarea>
+        </hl-card>
+      </div>
+
+      <!-- スライダー調整＆表示切替 -->
+      <hl-card class="fp-controls-card">
+        <div class="fp-sliders-grid">
+          <div class="fp-slider-item">
+            <div class="fp-slider-head">
+              <label for="sizeRange">サイズ (font-size)</label>
+              <span class="fp-slider-val" id="sizeVal">24px</span>
+            </div>
+            <input type="range" class="fp-range" id="sizeRange" min="12" max="80" step="1" value="24">
+          </div>
+
+          <div class="fp-slider-item">
+            <div class="fp-slider-head">
+              <label for="weightRange">太さ (font-weight)</label>
+              <span class="fp-slider-val" id="weightVal">400</span>
+            </div>
+            <input type="range" class="fp-range" id="weightRange" min="100" max="900" step="100" value="400">
+          </div>
+
+          <div class="fp-slider-item">
+            <div class="fp-slider-head">
+              <label for="lineHeightRange">行間 (line-height)</label>
+              <span class="fp-slider-val" id="lineHeightVal">1.60</span>
+            </div>
+            <input type="range" class="fp-range" id="lineHeightRange" min="1.0" max="2.4" step="0.05" value="1.6">
+          </div>
+
+          <div class="fp-slider-item">
+            <div class="fp-slider-head">
+              <label for="letterSpacingRange">文字間 (letter-spacing)</label>
+              <span class="fp-slider-val" id="letterSpacingVal">0.00em</span>
+            </div>
+            <input type="range" class="fp-range" id="letterSpacingRange" min="-0.08" max="0.3" step="0.01" value="0">
+          </div>
+        </div>
+
+        <div class="fp-toolbar">
+          <div class="fp-toolbar-group" id="colsToolbar">
+            <span class="fp-toolbar-label">列数:</span>
+            <button type="button" class="fp-btn fp-btn--sm" data-cols="1">1列</button>
+            <button type="button" class="fp-btn fp-btn--sm is-active" data-cols="2">2列並列</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-cols="3">3列並列</button>
+          </div>
+
+          <div class="fp-toolbar-group">
+            <span class="fp-toolbar-label">比較モード:</span>
+            <button type="button" class="fp-btn fp-btn--sm is-active" id="toggleDualLangBtn" aria-pressed="true">日英2段表示 ON</button>
+          </div>
+
+          <div class="fp-toolbar-group" id="alignToolbar">
+            <span class="fp-toolbar-label">揃え:</span>
+            <button type="button" class="fp-btn fp-btn--sm is-active" data-align="left">左</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-align="center">中央</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-align="right">右</button>
+          </div>
+
+          <div class="fp-toolbar-group" id="themeToolbar">
+            <span class="fp-toolbar-label">背景:</span>
+            <button type="button" class="fp-btn fp-btn--sm is-active" data-theme="paper">紙色</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-theme="white">白</button>
+            <button type="button" class="fp-btn fp-btn--sm" data-theme="dark">暗色</button>
+          </div>
+        </div>
+      </hl-card>
+
+      <!-- 複数フォント並列比較グリッド -->
+      <div class="fp-compare-grid" id="compareGrid" data-cols="2" data-theme="paper"></div>
+
+      <!-- CSSコード出力 -->
+      <hl-card>
+        <div class="fp-css-header">
+          <div class="fp-panel-title" style="margin-bottom: 0;">
+            <span class="fp-panel-title-left">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span>CSSコード出力</span>
+            </span>
+          </div>
+          <div class="fp-toolbar-group">
+            <select class="fp-select" id="cssTargetSelect" aria-label="CSS出力対象のフォント" style="min-width: 190px;"></select>
+            <button type="button" class="fp-btn fp-btn--primary" id="copyCssBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span>CSSをコピー</span>
+            </button>
+            <span class="fp-copy-toast" id="copyToast">コピーしました</span>
+          </div>
+        </div>
+        <pre class="fp-code-box"><code id="cssOutputCode"></code></pre>
+      </hl-card>
+
+    </div>
+  </hl-layout>
+
+  <site-footer copy="5Gkyu"></site-footer>
+
+  <script src="/components/components.js"></script>
+  <script>
+    (function () {
+      // サンプル文章プリセット
+      const SAMPLES = {
+        mix: 'あいうえお 漢字とカタカナ、0123456789 ABCabc\n朝の光が机に差し込む。Halcyon Design 2026',
+        'ja-long': 'フォントが変わると、同じ文章でも伝わる温度や空気感が大きく変わります。見出しの力強さや本文の読みやすさを並べて確かめてみてください。',
+        'en-num': 'The quick brown fox jumps over the lazy dog.\n0123456789  0O  1lI  2Z  5S  8B  !?@#%&*()',
+        ui: '設定を保存  /  Archive — 制作物一覧\n新規作成  キャンセル  1,280px (48.5%)'
+      };
+
+      // 比較中フォントの状態リスト
+      const fonts = [
+        { id: 'f-1', family: 'Zen Maru Gothic', label: 'Zen Maru Gothic', kind: 'web', fileName: '' },
+        { id: 'f-2', family: 'Noto Sans JP', label: 'Noto Sans JP', kind: 'web', fileName: '' },
+        { id: 'f-3', family: 'Noto Serif JP', label: 'Noto Serif JP', kind: 'web', fileName: '' },
+        { id: 'f-4', family: 'DotGothic16', label: 'DotGothic16', kind: 'web', fileName: '' }
+      ];
+
+      let nextId = 5;
+      let selectedCssFontId = 'f-1';
+      let dualLangMode = true;
+      let currentAlign = 'left';
+
+      const compareGrid = document.getElementById('compareGrid');
+      const fontCountBadge = document.getElementById('fontCountBadge');
+      const previewTextInput = document.getElementById('previewTextInput');
+      const sizeRange = document.getElementById('sizeRange');
+      const weightRange = document.getElementById('weightRange');
+      const lineHeightRange = document.getElementById('lineHeightRange');
+      const letterSpacingRange = document.getElementById('letterSpacingRange');
+      const sizeVal = document.getElementById('sizeVal');
+      const weightVal = document.getElementById('weightVal');
+      const lineHeightVal = document.getElementById('lineHeightVal');
+      const letterSpacingVal = document.getElementById('letterSpacingVal');
+      const cssTargetSelect = document.getElementById('cssTargetSelect');
+      const cssOutputCode = document.getElementById('cssOutputCode');
+      const copyToast = document.getElementById('copyToast');
+
+      // ローカルフォント形式の推測
+      function detectFontFormat(fileName) {
+        const lower = fileName.toLowerCase();
+        if (lower.endsWith('.woff2')) return 'woff2';
+        if (lower.endsWith('.woff')) return 'woff';
+        if (lower.endsWith('.otf')) return 'opentype';
+        return 'truetype';
+      }
+
+      // ローカルファイルから FontFace を読み込む
+      async function loadLocalFontFiles(fileList) {
+        for (const file of Array.from(fileList)) {
+          if (!/\.(ttf|otf|woff|woff2)$/i.test(file.name)) continue;
+          const baseName = file.name.replace(/\.[^.]+$/, '').replace(/["'\\]/g, '');
+          const uniqueFamily = fonts.some((f) => f.family === baseName)
+            ? `${baseName}-${nextId}`
+            : baseName;
+
+          try {
+            const buf = await file.arrayBuffer();
+            const face = new FontFace(uniqueFamily, buf);
+            const loaded = await face.load();
+            document.fonts.add(loaded);
+
+            const id = 'f-' + nextId++;
+            fonts.unshift({
+              id,
+              family: uniqueFamily,
+              label: baseName,
+              kind: 'local',
+              fileName: file.name
+            });
+            selectedCssFontId = id;
+          } catch (err) {
+            console.error('フォントの読み込みに失敗しました:', file.name, err);
+          }
+        }
+        renderAll();
+      }
+
+      // CSSコード生成
+      function updateCssOutput() {
+        const target = fonts.find((f) => f.id === selectedCssFontId) || fonts[0];
+        if (!target) {
+          cssOutputCode.textContent = '/* 比較中のフォントがありません */';
+          return;
+        }
+
+        const size = sizeRange.value + 'px';
+        const weight = weightRange.value;
+        const lh = Number(lineHeightRange.value).toFixed(2);
+        const ls = Number(letterSpacingRange.value).toFixed(2) + 'em';
+        const fallback = target.kind === 'web' || target.kind === 'os'
+          ? `'${target.family}', sans-serif`
+          : `'${target.family}', sans-serif`;
+
+        let code = '';
+        if (target.kind === 'local' && target.fileName) {
+          const fmt = detectFontFormat(target.fileName);
+          code += `@font-face {\n`;
+          code += `  font-family: '${target.family}';\n`;
+          code += `  src: url('./fonts/${target.fileName}') format('${fmt}');\n`;
+          code += `  font-weight: ${weight};\n`;
+          code += `  font-display: swap;\n`;
+          code += `}\n\n`;
+        }
+
+        code += `.preview-text {\n`;
+        code += `  font-family: ${fallback};\n`;
+        code += `  font-size: ${size};\n`;
+        code += `  font-weight: ${weight};\n`;
+        code += `  line-height: ${lh};\n`;
+        code += `  letter-spacing: ${ls};\n`;
+        if (currentAlign !== 'left') {
+          code += `  text-align: ${currentAlign};\n`;
+        }
+        code += `}`;
+
+        cssOutputCode.textContent = code;
+      }
+
+      // 各比較カードに現在のスタイルと文章を反映
+      function applyStylesToCards() {
+        const size = sizeRange.value + 'px';
+        const weight = weightRange.value;
+        const lh = Number(lineHeightRange.value).toFixed(2);
+        const ls = Number(letterSpacingRange.value).toFixed(2) + 'em';
+        const text = previewTextInput.value || ' ';
+
+        sizeVal.textContent = size;
+        weightVal.textContent = weight;
+        lineHeightVal.textContent = lh;
+        letterSpacingVal.textContent = ls;
+
+        compareGrid.querySelectorAll('.fp-preview-stage').forEach((stage) => {
+          stage.style.fontSize = size;
+          stage.style.fontWeight = weight;
+          stage.style.lineHeight = lh;
+          stage.style.letterSpacing = ls;
+          stage.style.textAlign = currentAlign;
+          const mainBlock = stage.querySelector('.fp-sample-main');
+          if (mainBlock) mainBlock.textContent = text;
+        });
+
+        updateCssOutput();
+      }
+
+      // カード一覧とCSS対象セレクトを再描画
+      function renderAll() {
+        compareGrid.textContent = '';
+        cssTargetSelect.textContent = '';
+        fontCountBadge.textContent = '比較中: ' + fonts.length + '件';
+
+        if (!fonts.some((f) => f.id === selectedCssFontId) && fonts[0]) {
+          selectedCssFontId = fonts[0].id;
+        }
+
+        fonts.forEach((font) => {
+          const opt = document.createElement('option');
+          opt.value = font.id;
+          opt.textContent = font.label;
+          if (font.id === selectedCssFontId) opt.selected = true;
+          cssTargetSelect.appendChild(opt);
+
+          const card = document.createElement('article');
+          card.className = 'fp-font-card' + (font.id === selectedCssFontId ? ' is-selected' : '');
+
+          const head = document.createElement('div');
+          head.className = 'fp-font-head';
+
+          const meta = document.createElement('div');
+          meta.className = 'fp-font-meta';
+
+          const name = document.createElement('span');
+          name.className = 'fp-font-name';
+          name.textContent = font.label;
+          name.title = font.family;
+
+          const badge = document.createElement('span');
+          badge.className = 'fp-font-type' +
+            (font.kind === 'local' ? ' fp-font-type--local' : font.kind === 'os' ? ' fp-font-type--os' : '');
+          badge.textContent = font.kind === 'local' ? 'ローカル' : font.kind === 'os' ? 'OS' : 'Web';
+
+          meta.append(name, badge);
+
+          const actions = document.createElement('div');
+          actions.className = 'fp-font-actions';
+
+          const cssBtn = document.createElement('button');
+          cssBtn.type = 'button';
+          cssBtn.className = 'fp-icon-btn';
+          cssBtn.title = 'この書体のCSSを表示';
+          cssBtn.setAttribute('aria-label', font.label + ' のCSSを選択');
+          cssBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>';
+          cssBtn.addEventListener('click', () => {
+            selectedCssFontId = font.id;
+            renderAll();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'fp-icon-btn fp-icon-btn--del';
+          delBtn.title = '比較から外す';
+          delBtn.setAttribute('aria-label', font.label + ' を削除');
+          delBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+          delBtn.addEventListener('click', () => {
+            const idx = fonts.findIndex((f) => f.id === font.id);
+            if (idx !== -1) fonts.splice(idx, 1);
+            renderAll();
+          });
+
+          actions.append(cssBtn, delBtn);
+          head.append(meta, actions);
+
+          const stage = document.createElement('div');
+          stage.className = 'fp-preview-stage';
+          stage.style.fontFamily = `'${font.family}', sans-serif`;
+
+          const mainBlock = document.createElement('div');
+          mainBlock.className = 'fp-sample-block fp-sample-main';
+          mainBlock.style.whiteSpace = 'pre-wrap';
+
+          stage.appendChild(mainBlock);
+
+          if (dualLangMode) {
+            const subBlock = document.createElement('div');
+            subBlock.className = 'fp-sample-sub';
+            const tag = document.createElement('span');
+            tag.className = 'fp-sample-tag';
+            tag.textContent = 'EN / NUMERALS (0O 1lI)';
+            const subText = document.createElement('div');
+            subText.textContent = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ abcdefghijklmnopqrstuvwxyz 0123456789 (0O / 1lI)';
+            subBlock.append(tag, subText);
+            stage.appendChild(subBlock);
+          }
+
+          card.append(head, stage);
+          compareGrid.appendChild(card);
+        });
+
+        applyStylesToCards();
+      }
+
+      // ドロップゾーンイベント
+      const dropzone = document.getElementById('fontDropzone');
+      const fileInput = document.getElementById('fontFileInput');
+
+      dropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropzone.classList.add('is-dragover');
+      });
+      dropzone.addEventListener('dragleave', () => {
+        dropzone.classList.remove('is-dragover');
+      });
+      dropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropzone.classList.remove('is-dragover');
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+          loadLocalFontFiles(e.dataTransfer.files);
+        }
+      });
+      fileInput.addEventListener('change', () => {
+        if (fileInput.files && fileInput.files.length) {
+          loadLocalFontFiles(fileInput.files);
+          fileInput.value = '';
+        }
+      });
+
+      // プリセット追加
+      document.getElementById('addPresetBtn').addEventListener('click', () => {
+        const val = document.getElementById('presetFontSelect').value;
+        const [family, kind] = val.split('|');
+        const id = 'f-' + nextId++;
+        fonts.unshift({ id, family, label: family, kind, fileName: '' });
+        selectedCssFontId = id;
+        renderAll();
+      });
+
+      // Local Font Access API（対応ブラウザのみボタン表示）
+      const loadOsFontsBtn = document.getElementById('loadOsFontsBtn');
+      const osFontBar = document.getElementById('osFontBar');
+      const osFontSelect = document.getElementById('osFontSelect');
+      if ('queryLocalFonts' in window) {
+        loadOsFontsBtn.style.display = 'inline-flex';
+        loadOsFontsBtn.addEventListener('click', async () => {
+          try {
+            const list = await window.queryLocalFonts();
+            const families = Array.from(new Set(list.map((f) => f.family))).sort();
+            osFontSelect.textContent = '';
+            families.forEach((fam) => {
+              const opt = document.createElement('option');
+              opt.value = fam;
+              opt.textContent = fam;
+              osFontSelect.appendChild(opt);
+            });
+            osFontBar.style.display = 'flex';
+          } catch (err) {
+            console.error('OSフォントの取得がキャンセルまたは拒否されました:', err);
+          }
+        });
+        document.getElementById('addOsFontBtn').addEventListener('click', () => {
+          const fam = osFontSelect.value;
+          if (!fam) return;
+          const id = 'f-' + nextId++;
+          fonts.unshift({ id, family: fam, label: fam, kind: 'os', fileName: '' });
+          selectedCssFontId = id;
+          renderAll();
+        });
+      }
+
+      // サンプル文章プリセット
+      document.getElementById('samplePresets').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-sample]');
+        if (!btn) return;
+        document.querySelectorAll('#samplePresets [data-sample]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        previewTextInput.value = SAMPLES[btn.dataset.sample] || '';
+        applyStylesToCards();
+      });
+
+      // スライダー・テキスト入力イベント
+      [previewTextInput, sizeRange, weightRange, lineHeightRange, letterSpacingRange].forEach((el) => {
+        el.addEventListener('input', applyStylesToCards);
+      });
+
+      // 列数切替
+      document.getElementById('colsToolbar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cols]');
+        if (!btn) return;
+        document.querySelectorAll('#colsToolbar [data-cols]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        compareGrid.setAttribute('data-cols', btn.dataset.cols);
+      });
+
+      // 日英2段表示切替
+      const toggleDualLangBtn = document.getElementById('toggleDualLangBtn');
+      toggleDualLangBtn.addEventListener('click', () => {
+        dualLangMode = !dualLangMode;
+        toggleDualLangBtn.classList.toggle('is-active', dualLangMode);
+        toggleDualLangBtn.setAttribute('aria-pressed', String(dualLangMode));
+        toggleDualLangBtn.textContent = dualLangMode ? '日英2段表示 ON' : '日英2段表示 OFF';
+        renderAll();
+      });
+
+      // 揃え切替
+      document.getElementById('alignToolbar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-align]');
+        if (!btn) return;
+        document.querySelectorAll('#alignToolbar [data-align]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        currentAlign = btn.dataset.align;
+        applyStylesToCards();
+      });
+
+      // 背景テーマ切替
+      document.getElementById('themeToolbar').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-theme]');
+        if (!btn) return;
+        document.querySelectorAll('#themeToolbar [data-theme]').forEach((b) => b.classList.remove('is-active'));
+        btn.classList.add('is-active');
+        compareGrid.setAttribute('data-theme', btn.dataset.theme);
+      });
+
+      // CSS対象切替・コピー
+      cssTargetSelect.addEventListener('change', () => {
+        selectedCssFontId = cssTargetSelect.value;
+        renderAll();
+      });
+
+      document.getElementById('copyCssBtn').addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(cssOutputCode.textContent);
+          copyToast.classList.add('is-show');
+          setTimeout(() => copyToast.classList.remove('is-show'), 1800);
+        } catch (err) {
+          console.error('クリップボードへのコピーに失敗しました:', err);
+        }
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
